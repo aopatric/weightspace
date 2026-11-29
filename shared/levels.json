@@ -1,0 +1,3533 @@
+[
+  {
+    "id": "not",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "NOT",
+    "description": "Output the opposite of the input.",
+    "layers": [
+      1,
+      1
+    ],
+    "names": [
+      [
+        "x1"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 90,
+    "best_margin_units": 10
+  },
+  {
+    "id": "copy-x1",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "Copy x1",
+    "description": "Output x1. Ignore x2.",
+    "layers": [
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 90,
+    "best_margin_units": 10
+  },
+  {
+    "id": "and",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "AND",
+    "description": "Output 1 only when both inputs are 1.",
+    "layers": [
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 90,
+    "best_margin_units": 6
+  },
+  {
+    "id": "or",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "OR",
+    "description": "Output 1 when at least one input is 1.",
+    "layers": [
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 90,
+    "best_margin_units": 10
+  },
+  {
+    "id": "nand",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "NAND",
+    "description": "Output 0 only when both inputs are 1.",
+    "layers": [
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 90,
+    "best_margin_units": 6
+  },
+  {
+    "id": "nor",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "NOR",
+    "description": "Output 1 only when both inputs are 0.",
+    "layers": [
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 90,
+    "best_margin_units": 10
+  },
+  {
+    "id": "x1-and-not-x2",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "x1 AND NOT x2",
+    "description": "Output 1 only when x1 is 1 and x2 is 0.",
+    "layers": [
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 90,
+    "best_margin_units": 10
+  },
+  {
+    "id": "implies",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "Implies",
+    "description": "If x1 is 1, then x2 must be 1: output 0 only when x1 is 1 and x2 is 0.",
+    "layers": [
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 90,
+    "best_margin_units": 10
+  },
+  {
+    "id": "any-of-3",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "Any of 3",
+    "description": "Output 1 when at least one of the three inputs is 1.",
+    "layers": [
+      3,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 120,
+    "best_margin_units": 10
+  },
+  {
+    "id": "none-of-3",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "None of 3",
+    "description": "Output 1 only when all three inputs are 0.",
+    "layers": [
+      3,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 120,
+    "best_margin_units": 10
+  },
+  {
+    "id": "even-number",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "Even number",
+    "description": "x1 x2 x3 is a 3-bit number (x1 is the high bit). Output 1 when it is even.",
+    "layers": [
+      3,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 120,
+    "best_margin_units": null
+  },
+  {
+    "id": "all-of-3",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "All of 3",
+    "description": "Output 1 only when all three inputs are 1.",
+    "layers": [
+      3,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 120,
+    "best_margin_units": 4
+  },
+  {
+    "id": "not-all-of-3",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "Not all of 3",
+    "description": "Output 1 unless all three inputs are 1.",
+    "layers": [
+      3,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 120,
+    "best_margin_units": null
+  },
+  {
+    "id": "only-3",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "Only 3",
+    "description": "x1 x2 x3 is a 3-bit number (x1 is the high bit). Output 1 only when it is 3.",
+    "layers": [
+      3,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 120,
+    "best_margin_units": null
+  },
+  {
+    "id": "anything-but-4",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "Anything but 4",
+    "description": "x1 x2 x3 is a 3-bit number (x1 is the high bit). Output 1 for every number except 4.",
+    "layers": [
+      3,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 120,
+    "best_margin_units": null
+  },
+  {
+    "id": "majority-of-3",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "Majority of 3",
+    "description": "Output 1 when at least two of the three inputs are 1.",
+    "layers": [
+      3,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 120,
+    "best_margin_units": 6
+  },
+  {
+    "id": "at-most-one",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "At most one",
+    "description": "Output 1 when no more than one of the three inputs is 1.",
+    "layers": [
+      3,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 120,
+    "best_margin_units": null
+  },
+  {
+    "id": "the-heckler",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "The heckler",
+    "description": "x1 and x2 vote yes; x3 votes no. Output 1 when the yes votes outnumber the no vote.",
+    "layers": [
+      3,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 120,
+    "best_margin_units": null
+  },
+  {
+    "id": "weighted-vote",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "Weighted vote",
+    "description": "Output 1 when x1 is 1, or when x2 and x3 are both 1.",
+    "layers": [
+      3,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 120,
+    "best_margin_units": 5
+  },
+  {
+    "id": "boss-with-a-veto",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "Boss with a veto",
+    "description": "Output 1 when x2 or x3 is 1, unless x1 is 1.",
+    "layers": [
+      3,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 120,
+    "best_margin_units": null
+  },
+  {
+    "id": "2-or-more",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "2 or more",
+    "description": "x1 x2 x3 is a 3-bit number (x1 is the high bit). Output 1 when it is 2 or more.",
+    "layers": [
+      3,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 120,
+    "best_margin_units": null
+  },
+  {
+    "id": "less-than-3",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "Less than 3",
+    "description": "x1 x2 x3 is a 3-bit number (x1 is the high bit). Output 1 when it is less than 3.",
+    "layers": [
+      3,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 120,
+    "best_margin_units": null
+  },
+  {
+    "id": "5-or-more",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "5 or more",
+    "description": "x1 x2 x3 is a 3-bit number (x1 is the high bit). Output 1 when it is 5 or more.",
+    "layers": [
+      3,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 120,
+    "best_margin_units": 4
+  },
+  {
+    "id": "compare",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "Compare",
+    "description": "x1 x2 is a 2-bit number (x1 is the high bit) and x3 is a 1-bit number. Output 1 when the first is bigger.",
+    "layers": [
+      3,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 120,
+    "best_margin_units": 5
+  },
+  {
+    "id": "square-number",
+    "type": "mlp",
+    "category": "First Steps",
+    "name": "Square number",
+    "description": "x1 x2 x3 is a 3-bit number (x1 is the high bit). Output 1 when it is a perfect square: 0, 1 or 4.",
+    "layers": [
+      3,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 120,
+    "best_margin_units": null
+  },
+  {
+    "id": "xor",
+    "type": "mlp",
+    "category": "A Hidden World",
+    "name": "XOR",
+    "description": "Output 1 when exactly one input is 1.",
+    "layers": [
+      2,
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2"
+      ],
+      [
+        "h1",
+        "h2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 180,
+    "best_margin_units": 200
+  },
+  {
+    "id": "xnor",
+    "type": "mlp",
+    "category": "A Hidden World",
+    "name": "XNOR",
+    "description": "Output 1 when both inputs are the same.",
+    "layers": [
+      2,
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2"
+      ],
+      [
+        "h1",
+        "h2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 180,
+    "best_margin_units": 200
+  },
+  {
+    "id": "palindrome",
+    "type": "mlp",
+    "category": "A Hidden World",
+    "name": "Palindrome",
+    "description": "Output 1 when x1 x2 x3 reads the same backwards.",
+    "layers": [
+      3,
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "h1",
+        "h2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 180,
+    "best_margin_units": null
+  },
+  {
+    "id": "outside-the-middle",
+    "type": "mlp",
+    "category": "A Hidden World",
+    "name": "Outside the middle",
+    "description": "x1 x2 x3 is a 3-bit number (x1 is the high bit). Output 1 when it is 0, 1, 6 or 7.",
+    "layers": [
+      3,
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "h1",
+        "h2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 180,
+    "best_margin_units": null
+  },
+  {
+    "id": "xor-when-enabled",
+    "type": "mlp",
+    "category": "A Hidden World",
+    "name": "XOR, when enabled",
+    "description": "x3 is an enable switch. While x3 is 1, output x1 XOR x2; while x3 is 0, output 0.",
+    "layers": [
+      3,
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "h1",
+        "h2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 180,
+    "best_margin_units": null
+  },
+  {
+    "id": "xor-or-override",
+    "type": "mlp",
+    "category": "A Hidden World",
+    "name": "XOR or override",
+    "description": "Output 1 when x1 and x2 differ, or whenever x3 is 1.",
+    "layers": [
+      3,
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "h1",
+        "h2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 180,
+    "best_margin_units": null
+  },
+  {
+    "id": "exactly-one-of-3",
+    "type": "mlp",
+    "category": "A Hidden World",
+    "name": "Exactly one of 3",
+    "description": "Output 1 when exactly one of the three inputs is 1.",
+    "layers": [
+      3,
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "h1",
+        "h2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 180,
+    "best_margin_units": 200
+  },
+  {
+    "id": "not-exactly-one",
+    "type": "mlp",
+    "category": "A Hidden World",
+    "name": "Not exactly one",
+    "description": "Output 1 unless exactly one of the three inputs is 1.",
+    "layers": [
+      3,
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "h1",
+        "h2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 180,
+    "best_margin_units": null
+  },
+  {
+    "id": "exactly-two-of-3",
+    "type": "mlp",
+    "category": "A Hidden World",
+    "name": "Exactly two of 3",
+    "description": "Output 1 when exactly two of the three inputs are 1.",
+    "layers": [
+      3,
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "h1",
+        "h2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 180,
+    "best_margin_units": 100
+  },
+  {
+    "id": "multiple-of-3",
+    "type": "mlp",
+    "category": "A Hidden World",
+    "name": "Multiple of 3",
+    "description": "x1 x2 x3 is a 3-bit number (x1 is the high bit). Output 1 when it is a multiple of 3: 0, 3 or 6.",
+    "layers": [
+      3,
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "h1",
+        "h2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 180,
+    "best_margin_units": null
+  },
+  {
+    "id": "all-the-same",
+    "type": "mlp",
+    "category": "A Hidden World",
+    "name": "All the same",
+    "description": "Output 1 when all three inputs match: all 0 or all 1.",
+    "layers": [
+      3,
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "h1",
+        "h2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 180,
+    "best_margin_units": 121
+  },
+  {
+    "id": "not-all-the-same",
+    "type": "mlp",
+    "category": "A Hidden World",
+    "name": "Not all the same",
+    "description": "Output 1 when the three inputs don't all match.",
+    "layers": [
+      3,
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "h1",
+        "h2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 180,
+    "best_margin_units": 121
+  },
+  {
+    "id": "two-passwords",
+    "type": "mlp",
+    "category": "A Hidden World",
+    "name": "Two passwords",
+    "description": "Output 1 only for the codes 011 and 110 (x1 x2 x3).",
+    "layers": [
+      3,
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "h1",
+        "h2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 180,
+    "best_margin_units": null
+  },
+  {
+    "id": "switch",
+    "type": "mlp",
+    "category": "A Hidden World",
+    "name": "Switch",
+    "description": "x3 is a switch: when x3 is 0, output x1; when x3 is 1, output x2.",
+    "layers": [
+      3,
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "h1",
+        "h2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 180,
+    "best_margin_units": 200
+  },
+  {
+    "id": "equal",
+    "type": "mlp",
+    "category": "A Hidden World",
+    "name": "Equal",
+    "description": "x1 x2 is a 2-bit number (x1 is the high bit) and x3 is a 1-bit number. Output 1 when they are equal.",
+    "layers": [
+      3,
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "h1",
+        "h2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 180,
+    "best_margin_units": 200
+  },
+  {
+    "id": "boss-or-team-not-both",
+    "type": "mlp",
+    "category": "A Hidden World",
+    "name": "Boss or team, not both",
+    "description": "x1 is the boss; x2 and x3 are the team. Output 1 when the boss is in or anyone on the team is in, but not both.",
+    "layers": [
+      3,
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "h1",
+        "h2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 180,
+    "best_margin_units": null
+  },
+  {
+    "id": "between-3-and-5",
+    "type": "mlp",
+    "category": "A Hidden World",
+    "name": "Between 3 and 5",
+    "description": "x1 x2 x3 is a 3-bit number (x1 is the high bit). Output 1 when it is 3, 4 or 5.",
+    "layers": [
+      3,
+      2,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "h1",
+        "h2"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        0
+      ]
+    ],
+    "time_limit": 240,
+    "best_margin_units": 200
+  },
+  {
+    "id": "parity-of-3",
+    "type": "mlp",
+    "category": "A Hidden World",
+    "name": "Parity of 3",
+    "description": "Output 1 when an odd number of the three inputs are 1.",
+    "layers": [
+      3,
+      3,
+      1
+    ],
+    "names": [
+      [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      [
+        "h1",
+        "h2",
+        "h3"
+      ],
+      [
+        "y"
+      ]
+    ],
+    "rows": [
+      [
+        [
+          0,
+          0,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        1
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        0
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        1
+      ]
+    ],
+    "time_limit": 240,
+    "best_margin_units": null
+  }
+]
