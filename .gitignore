@@ -9,6 +9,7 @@ __pycache__/
 # Packaging / build
 build/
 dist/
+node_modules/
 *.egg-info/
 .eggs/
 *.egg
