@@ -48,10 +48,10 @@ Five application tables (plus `schema_migrations`, created automatically by `mig
 - `backend/migrations/001_init.sql`: initial 5-table schema, constraints, and indexes.
 - `backend/src/weightspace/db/connection.py`: `get_database_url` and `create_pool` (`psycopg_pool.ConnectionPool`).
 - `backend/src/weightspace/db/migrate.py`: forward-only SQL migration runner (`apply_migrations`, CLI entry point).
-- `backend/src/weightspace/db/queries.py`: typed dataclasses (`User`, `ActiveRun`, `Run`, `LeaderboardEntry`, `LeaderboardPage`) and raw parameterized SQL functions for users, sessions, run lifecycle, and leaderboards.
+- `backend/src/weightspace/db/queries.py`: typed dataclasses (`User`, `ActiveRun`, `Run`, `LeaderboardEntry`, `LeaderboardPage`) and raw parameterized SQL functions for users, sessions, run lifecycle, personal bests/solved levels, and leaderboards.
 - `backend/tests/test_db.py`: unit tests + real Postgres integration tests against `weightspace_test`.
 
 ## Verification
 - `uv --directory backend run ruff check src tests`
-- `uv --directory backend run sqlfluff lint --config backend/.sqlfluff backend/migrations infra/postgres`
+- `uv --directory backend run sqlfluff lint --config .sqlfluff migrations ../infra/postgres`
 - `uv --directory backend run pytest` (runs unit tests always, plus 8 Postgres integration tests when `TEST_DATABASE_URL` is reachable)

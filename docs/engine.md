@@ -3,7 +3,7 @@
 Component doc for `shared/levels.json`, `shared/engine-test-vectors.json`, `backend/src/weightspace/levels.py`, and `backend/src/weightspace/engine.py`.
 
 ## Purpose
-Provide a deterministic, server-authoritative forward pass and scoring engine for all v0.1 MLP puzzle levels, sharing the exact same level definitions and integer math rules as the upcoming TypeScript browser mirror.
+Provide a deterministic, server-authoritative forward pass and scoring engine for all v0.1 MLP puzzle levels, sharing the exact same level definitions and integer math rules as the TypeScript browser mirror (`frontend/src/engine.ts`).
 
 ## Exact integer arithmetic
 Weights and biases are integers in `[-20, 20]`, where `1 unit = 0.05` (representing `[-1.00, 1.00]`). Computing in `int64` avoids floating-point drift between Python and JavaScript—especially around the `y == 0` decision boundary.

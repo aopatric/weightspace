@@ -13,12 +13,12 @@ Expose a minimal, server-authoritative FastAPI HTTP API under `/api` that handle
 | `GET` | `/api/metrics` | Bearer (`METRICS_TOKEN`) | Returns in-memory scoring latency stats (`count`, `window_count`, `p50_ms`, `p95_ms`). Disabled (`404`) when `METRICS_TOKEN` is unset; returns `401` on invalid/missing bearer token. |
 | `GET` | `/api/auth/github` | Public | Sets a short-lived `HttpOnly` CSRF `ws_oauth_state` cookie and redirects (`302`) to GitHub's authorize page. |
 | `GET` | `/api/auth/github/callback` | Public | Verifies `state` in constant time, exchanges `code` server-to-server for GitHub's `id` and `login` (discarding the GitHub access token), upserts `users`, stores the SHA-256 session hash in `sessions`, sets `HttpOnly; SameSite=Lax` `ws_session`, and redirects to `/`. |
-| `GET` | `/api/me` | Public | Returns `{"user": {"user_id", "display_name"}}` or `{"user": null}` for guests. |
+| `GET` | `/api/me` | Public | Returns `{"user": {"user_id", "display_name", "solved_level_ids", "best_scores"}}` or `{"user": null}` for guests. |
 | `POST` | `/api/auth/logout` | Public | Deletes the current session hash from `sessions` and clears `ws_session`. |
 | `DELETE` | `/api/me` | Required (`401`) | Deletes the user account (cascading sessions, active runs, runs, and `best_runs`) and clears `ws_session`. |
 | `GET` | `/api/levels` | Public | Returns all 43 static level definitions from `levels.load_levels()`. |
 | `POST` | `/api/levels/{level_id}/start` | Required (`401`) | Replaces any prior active run for the user (`queries.start_run`) and returns `run_id`, `started_at`, `expires_at`, and `time_limit`. |
-| `POST` | `/api/runs/{run_id}/submit` | Required (`401`) | Verifies active run ownership and timer (`SUBMIT_GRACE_SECONDS`, default `1s`), scores with `engine.evaluate()`, commits atomically via `queries.complete_run()`, records scoring latency, and returns the score breakdown plus `my_rank`. |
+| `POST` | `/api/runs/{run_id}/submit` | Required (`401`) | Verifies active run ownership and timer (`SUBMIT_GRACE_SECONDS`, default `1s`), scores with `engine.evaluate()`, commits atomically via `queries.complete_run()`, records scoring latency, and returns the score breakdown plus `my_rank`, `prev_rank`, and `prev_best_score`. |
 | `POST` | `/api/runs/abandon` | Required (`401`) | Deletes the user's active run without recording a score. |
 | `GET` | `/api/levels/{level_id}/leaderboard` | Public | Returns paginated `best_runs` entries (`limit` 1–100, `offset` >= 0), `total_players`, and `my_rank` (when signed in). |
 
@@ -48,4 +48,4 @@ uv --directory backend run uvicorn weightspace.api.app:get_app --factory --reloa
 ## Verification
 - `uv --directory backend run ruff check src tests`
 - `uv --directory backend run sqlfluff lint --config .sqlfluff migrations ../infra/postgres`
-- `uv --directory backend run pytest -v` (63 tests total across levels, engine, database, and API)
+- `uv --directory backend run pytest -v` (65 tests total across levels, engine, database, and API)

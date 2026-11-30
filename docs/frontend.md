@@ -12,8 +12,8 @@ Deliver the playable browser puzzle UI (ported from the frozen prototype) in Vit
   - `src/ui/network.ts`: interactive SVG network with collision-avoiding label placement, knob-drag and arrow-key editing, hover/pin flow contributions, hidden-node ReLU mini-glyphs, and dead-neuron detection.
   - `src/ui/plot.ts`: 1D curve, 2D color map with zero-crossing contour, and rotatable 3D cube with sliced volume shading, marching-tetrahedra zero surface, 3D orientation widget, hover tooltips, and click-to-pin.
   - `src/ui/leaderboard.ts`: real paginated leaderboard (10 per page) with "you" highlighting, "Jump to my score" (`my_rank`), and section/level filtering.
-  - `src/ui/format.ts`: number, timer, timestamp, and HTML escaping helpers.
-  - `src/main.ts`: state machine coordinating auth, server-owned runs, guest practice mode, two-click mid-run weight reset, dark mode, HELP, and full-screen level select.
+  - `src/ui/format.ts`: number, timer, timestamp, HTML escaping, and `pickSplashLabel()` (`Rank #1! → Top 10! → Top 50! → Top 100! → High score!`) helpers.
+  - `src/main.ts`: state machine coordinating auth, server-owned runs, guest practice mode, per-user solved checkmarks and personal bests, shareable `#<level-id>` URL hashes, `Escape`/click-outside overlay dismissal, `beforeunload` guard, two-click mid-run weight reset, dark mode, HELP, and full-screen level select.
 - **Single-origin serving:** FastAPI mounts `frontend/dist` at `/` after the `/api` router whenever `FRONTEND_DIST_DIR` (default `frontend/dist`) exists, so production (Render) and local full-stack testing serve the UI and API from the same origin (`http://localhost:8000`) with zero CORS/cookie friction.
 
 ## Local playtesting workflows
@@ -31,6 +31,6 @@ Deliver the playable browser puzzle UI (ported from the frozen prototype) in Vit
 - `npm --prefix frontend run typecheck` (`tsc --noEmit`)
 - `npm --prefix frontend run lint` (`eslint src tests`)
 - `npm --prefix frontend run format:check` (`prettier --check`)
-- `npm --prefix frontend run test` (`vitest run`, 19 tests including all 9 Python/TS parity vectors)
+- `npm --prefix frontend run test` (`vitest run`, 20 tests including all 9 Python/TS parity vectors)
 - `npm --prefix frontend run build` (`vite build`)
 - `uv --directory backend run pytest -v` (includes static-mount verification)
