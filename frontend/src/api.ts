@@ -6,6 +6,8 @@
 export interface UserProfile {
   readonly user_id: number;
   readonly display_name: string;
+  readonly solved_level_ids: readonly string[];
+  readonly best_scores: Readonly<Record<string, number>>;
 }
 
 /** response from GET /api/me. */
@@ -34,6 +36,8 @@ export interface SubmitRunResponse {
   readonly seconds_left: number;
   readonly submitted_at: string;
   readonly my_rank: number | null;
+  readonly prev_rank: number | null;
+  readonly prev_best_score: number | null;
 }
 
 /** single ranked entry on a level leaderboard. */

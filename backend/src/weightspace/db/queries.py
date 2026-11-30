@@ -610,3 +610,47 @@ def get_user_rank(
         cur.execute(sql, (level_id, user_id))
         row = cur.fetchone()
     return int(row[0]) if row is not None else None
+
+
+def get_solved_level_ids(
+    conn: psycopg.Connection[Any],
+    user_id: int,
+) -> tuple[str, ...]:
+    """returns sorted level_ids where user_id has a fully correct run.
+
+    Args:
+        conn: open psycopg connection.
+        user_id: player whose solved levels to list.
+
+    Returns:
+        sorted tuple of solved level_id slugs.
+    """
+    sql = """
+        SELECT level_id
+          FROM best_runs
+         WHERE user_id = %s
+           AND rows_correct = total_rows
+         ORDER BY level_id ASC;
+    """
+    with conn.cursor() as cur:
+        cur.execute(sql, (user_id,))
+        return tuple(row[0] for row in cur.fetchall())
+
+
+def get_user_best_scores(
+    conn: psycopg.Connection[Any],
+    user_id: int,
+) -> dict[str, int]:
+    """returns a mapping of level_id to best score for user_id.
+
+    Args:
+        conn: open psycopg connection.
+        user_id: player whose personal best scores to fetch.
+
+    Returns:
+        dict mapping level_id to best integer score.
+    """
+    sql = "SELECT level_id, score FROM best_runs WHERE user_id = %s;"
+    with conn.cursor() as cur:
+        cur.execute(sql, (user_id,))
+        return {row[0]: int(row[1]) for row in cur.fetchall()}

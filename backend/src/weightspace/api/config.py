@@ -4,12 +4,17 @@ from __future__ import annotations
 
 import dataclasses
 import os
+import pathlib
 
 from weightspace.db import connection
 
 DEFAULT_APP_BASE_URL = "http://localhost:8000"
 DEFAULT_SESSION_TTL_DAYS = 14
 DEFAULT_SUBMIT_GRACE_SECONDS = 1
+# repo layout: backend/src/weightspace/api/config.py -> frontend/dist/
+DEFAULT_FRONTEND_DIST_DIR: pathlib.Path = (
+    pathlib.Path(__file__).resolve().parents[4] / "frontend" / "dist"
+)
 
 
 def _parse_bool(raw: str | None, *, default: bool) -> bool:
@@ -65,6 +70,8 @@ class Settings:
         session_cookie_secure: whether session cookies set the Secure flag.
         session_ttl_days: session lifetime in days.
         submit_grace_seconds: post-expiry latency grace window in seconds.
+        metrics_token: optional bearer token gating GET /api/metrics.
+        frontend_dist_dir: optional path to built frontend/dist static assets.
     """
 
     database_url: str
@@ -74,6 +81,8 @@ class Settings:
     session_cookie_secure: bool = False
     session_ttl_days: int = DEFAULT_SESSION_TTL_DAYS
     submit_grace_seconds: int = DEFAULT_SUBMIT_GRACE_SECONDS
+    metrics_token: str = ""
+    frontend_dist_dir: pathlib.Path | None = DEFAULT_FRONTEND_DIST_DIR
 
     @property
     def github_callback_url(self) -> str:
@@ -118,5 +127,11 @@ class Settings:
                 os.environ.get("SUBMIT_GRACE_SECONDS"),
                 default=DEFAULT_SUBMIT_GRACE_SECONDS,
                 name="SUBMIT_GRACE_SECONDS",
+            ),
+            metrics_token=os.environ.get("METRICS_TOKEN", "").strip(),
+            frontend_dist_dir=pathlib.Path(
+                os.environ.get(
+                    "FRONTEND_DIST_DIR", str(DEFAULT_FRONTEND_DIST_DIR)
+                )
             ),
         )

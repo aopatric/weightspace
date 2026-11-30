@@ -16,11 +16,23 @@ class UserResponse(pydantic.BaseModel):
 
     user_id: int
     display_name: str
+    solved_level_ids: list[str] = pydantic.Field(default_factory=list)
+    best_scores: dict[str, int] = pydantic.Field(default_factory=dict)
 
     @classmethod
-    def from_user(cls, user: queries.User) -> UserResponse:
+    def from_user(
+        cls,
+        user: queries.User,
+        solved_level_ids: tuple[str, ...] = (),
+        best_scores: dict[str, int] | None = None,
+    ) -> UserResponse:
         """builds a UserResponse from a database User record."""
-        return cls(user_id=user.user_id, display_name=user.display_name)
+        return cls(
+            user_id=user.user_id,
+            display_name=user.display_name,
+            solved_level_ids=list(solved_level_ids),
+            best_scores=dict(best_scores) if best_scores else {},
+        )
 
 
 class MeResponse(pydantic.BaseModel):
@@ -92,6 +104,8 @@ class SubmitRunResponse(pydantic.BaseModel):
     seconds_left: int
     submitted_at: datetime.datetime
     my_rank: int | None
+    prev_rank: int | None = None
+    prev_best_score: int | None = None
 
 
 class LeaderboardEntryResponse(pydantic.BaseModel):

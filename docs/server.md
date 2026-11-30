@@ -9,7 +9,8 @@ Expose a minimal, server-authoritative FastAPI HTTP API under `/api` that handle
 
 | Method | Path | Auth | Behavior |
 |---|---|---|---|
-| `GET` | `/api/health` | Public | Verifies Postgres connectivity (`SELECT 1`) and returns in-memory scoring latency stats (`count`, `window_count`, `p50_ms`, `p95_ms`). |
+| `GET` | `/api/health` | Public | Verifies Postgres connectivity (`SELECT 1`) and returns minimal `{"status": "ok"}`. |
+| `GET` | `/api/metrics` | Bearer (`METRICS_TOKEN`) | Returns in-memory scoring latency stats (`count`, `window_count`, `p50_ms`, `p95_ms`). Disabled (`404`) when `METRICS_TOKEN` is unset; returns `401` on invalid/missing bearer token. |
 | `GET` | `/api/auth/github` | Public | Sets a short-lived `HttpOnly` CSRF `ws_oauth_state` cookie and redirects (`302`) to GitHub's authorize page. |
 | `GET` | `/api/auth/github/callback` | Public | Verifies `state` in constant time, exchanges `code` server-to-server for GitHub's `id` and `login` (discarding the GitHub access token), upserts `users`, stores the SHA-256 session hash in `sessions`, sets `HttpOnly; SameSite=Lax` `ws_session`, and redirects to `/`. |
 | `GET` | `/api/me` | Public | Returns `{"user": {"user_id", "display_name"}}` or `{"user": null}` for guests. |

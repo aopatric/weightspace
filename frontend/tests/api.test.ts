@@ -42,12 +42,19 @@ describe('ApiClient', () => {
     expect(guestMock.calls[0]?.init?.credentials).toBe('same-origin');
 
     const userMock = makeMockFetch(200, {
-      user: { user_id: 7, display_name: 'alice' },
+      user: {
+        user_id: 7,
+        display_name: 'alice',
+        solved_level_ids: ['not'],
+        best_scores: { not: 2580 },
+      },
     });
     const userClient = new ApiClient({ fetchFn: userMock.fetchFn });
     expect(await userClient.getMe()).toEqual({
       user_id: 7,
       display_name: 'alice',
+      solved_level_ids: ['not'],
+      best_scores: { not: 2580 },
     });
   });
 

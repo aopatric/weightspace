@@ -4,13 +4,510 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>weightspace</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Inter:wght@400;600;700&display=swap"
+    />
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
-    <main id="app" class="app-shell">
-      <h1>weightspace</h1>
-      <p>loading puzzle workspace…</p>
+    <header class="titlebar">
+      <h1 class="brand">
+        <button class="brandbtn" id="home" type="button" title="All levels">
+          weightspace
+        </button>
+      </h1>
+      <nav class="levels" aria-label="Levels">
+        <button id="prev" type="button" aria-label="Previous level">
+          &lt;
+        </button>
+        <button id="levels" class="main" type="button" aria-expanded="false">
+          LEVEL 1/43
+        </button>
+        <button id="next" type="button" aria-label="Next level">&gt;</button>
+      </nav>
+      <div class="right">
+        <button
+          class="helpbtn"
+          id="helpbtn"
+          type="button"
+          aria-label="Help: how weightspace works"
+        >
+          HELP
+        </button>
+        <button
+          class="icon"
+          id="board"
+          type="button"
+          aria-label="Leaderboard"
+          title="Leaderboard"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="12" width="5" height="8" />
+            <rect x="9.5" y="6" width="5" height="14" />
+            <rect x="16" y="9" width="5" height="11" />
+          </svg>
+        </button>
+        <button
+          class="icon"
+          id="theme"
+          type="button"
+          aria-label="Toggle dark mode"
+          title="Toggle dark mode"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+          </svg>
+        </button>
+        <div class="accountwrap">
+          <button
+            class="user"
+            id="user"
+            type="button"
+            aria-label="Sign in with GitHub"
+            aria-expanded="false"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="8.5" r="3.8" />
+              <path
+                d="M4.5 20c1.2-3.6 4.1-5.4 7.5-5.4s6.3 1.8 7.5 5.4"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span class="uname" id="uname">Sign in</span>
+          </button>
+          <div class="accountmenu" id="accountmenu" hidden>
+            <p class="accountlabel" id="accountlabel"></p>
+            <button class="menubtn" id="logoutbtn" type="button">
+              Sign out
+            </button>
+            <button class="menubtn danger" id="deleteaccountbtn" type="button">
+              Delete account
+            </button>
+          </div>
+        </div>
+        <span class="ver">v0.1</span>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="list" id="list" hidden></div>
+      <div class="note" id="note" aria-live="polite"></div>
+      <section class="puzzle" id="puzzle"></section>
+
+      <section class="homepanel" id="homepanel" hidden>
+        <div class="homehead">
+          <h2>Levels</h2>
+          <p>
+            Pick a level to play. A check means you have solved it with every
+            row correct.
+          </p>
+        </div>
+        <div class="homegrid" id="homegrid"></div>
+      </section>
+
+      <section class="helppanel" id="helppanel" hidden>
+        <div class="boardhead">
+          <h2>How weightspace works</h2>
+          <button id="helpback" type="button">Back to puzzle</button>
+        </div>
+        <div class="helpbody">
+          <section>
+            <h3>1. What you're doing</h3>
+            <p>
+              Each level gives you a tiny neural network and a rule, like
+              "output 1 only when both inputs are 1." You set the network's
+              numbers by hand until its answers match the rule for every
+              possible input.
+            </p>
+            <p>
+              The truth table lists every input and the answer you want. Press
+              <b>Start</b> to reveal the network and start the clock. Your score
+              is <code>rows correct × 1000 + margin bonus + seconds left</code>.
+            </p>
+            <p>
+              Getting rows right always matters most. Once every row is right,
+              you unlock the <b>margin bonus</b>, worth up to 250 points per
+              row. It looks at the row whose output sits closest to 0 (the
+              "worst" row) and asks how far it is on the right side, compared
+              with the best possible for that level. A network that clears 0 by
+              a wide margin is a cleaner circuit than one that barely scrapes
+              by, so a well-separated solution beats a fast, sloppy one. Seconds
+              left only break ties after that. A few levels have no margin
+              bonus, because their best possible margin isn't known for sure;
+              the score box says so.
+            </p>
+          </section>
+
+          <section>
+            <h3>2. How one neuron computes</h3>
+            <p>
+              A neuron takes its inputs, multiplies each one by a <b>weight</b>,
+              adds them up, and adds its own <b>bias</b>. Call the result
+              <b>z</b>:
+            </p>
+            <p class="formula">z = (x1 × w1) + (x2 × w2) + … + b</p>
+            <p>
+              The output neuron's answer is <b>1 if z is above 0</b>, otherwise
+              0.
+            </p>
+            <p>
+              For example, with weights 0.8 and −0.3, a bias of −0.5, and the
+              input x1 = 1, x2 = 0:
+            </p>
+            <p class="formula">
+              z = (1 × 0.8) + (0 × −0.3) − 0.5 = 0.3 → above 0, so the answer is
+              1
+            </p>
+            <p>
+              A positive weight pushes z up when its input is on. A negative
+              weight pushes it down. A weight of 0 means the neuron ignores that
+              input. The bias sets where z starts before any input is on, so it
+              decides the answer for an all-zero input.
+            </p>
+            <details>
+              <summary>
+                Show spoiler: a full worked example (solves level 3, AND)
+              </summary>
+              <p>Weights 0.5 and 0.5, bias −0.75:</p>
+              <table class="mini">
+                <thead>
+                  <tr>
+                    <th>x1</th>
+                    <th>x2</th>
+                    <th>z</th>
+                    <th>answer</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>0</td>
+                    <td>0</td>
+                    <td>−0.75</td>
+                    <td>0</td>
+                  </tr>
+                  <tr>
+                    <td>0</td>
+                    <td>1</td>
+                    <td>−0.25</td>
+                    <td>0</td>
+                  </tr>
+                  <tr>
+                    <td>1</td>
+                    <td>0</td>
+                    <td>−0.25</td>
+                    <td>0</td>
+                  </tr>
+                  <tr>
+                    <td>1</td>
+                    <td>1</td>
+                    <td>+0.25</td>
+                    <td>1</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p>
+                One input alone isn't enough to get past the bias, but both
+                together are.
+              </p>
+            </details>
+          </section>
+
+          <section>
+            <h3>3. Reading the screen</h3>
+            <ul>
+              <li>
+                <b>Lines are weights.</b> Thicker means bigger. Teal is
+                positive, rust is negative, and a thin dashed line is exactly 0.
+                The number above each line is its weight.
+              </li>
+              <li>
+                <b>Nodes hold biases.</b> The <code>b</code> under each node is
+                its bias.
+              </li>
+              <li>
+                <b>Drag to change a value.</b> Drag a line or a node up or down,
+                like a knob. Values snap to 0.05 and stay between −1 and 1. You
+                can also Tab to one and use the arrow keys.
+              </li>
+              <li>
+                <b>Hover a truth-table row</b> to trace that input through the
+                network. Each node shows its value, and the small italic number
+                near the end of each line is what that line carries: its weight
+                × the value coming into it. Lines carrying 0 fade out. Click a
+                row to pin it.
+              </li>
+              <li>
+                <b>Hidden neurons</b> show <code>z → h</code>: the sum before
+                ReLU and the value after (see section 5). The small curve inside
+                each hidden node is ReLU, and the dot marks where the hovered
+                row's z lands on it.
+              </li>
+              <li>
+                <b>The decision boundary plot</b> shows what the network answers
+                for every input, including the in-between values the truth table
+                doesn't list. Teal means it answers 1 and rust means 0. With 3
+                inputs, it's a cube you can drag to rotate, with the answer-1
+                region shaded inside. The <b>?</b> next to the plot explains the
+                markings.
+              </li>
+            </ul>
+          </section>
+
+          <section>
+            <h3>4. Why one neuron isn't always enough</h3>
+            <p>
+              A single neuron can only split its inputs with one straight line:
+              everything on one side answers 1, everything on the other answers
+              0. That works for AND. It can't work for XOR, where the two 1s sit
+              on opposite corners.
+            </p>
+            <div class="sketches">
+              <figure>
+                <svg
+                  viewBox="0 0 160 160"
+                  class="sketch"
+                  role="img"
+                  aria-label="AND: one straight line separates the single 1 from the three 0s"
+                >
+                  <rect x="20" y="20" width="120" height="120" class="sq" />
+                  <line x1="60" y1="10" x2="150" y2="100" class="cut" />
+                  <circle cx="30" cy="130" r="9" class="p0" />
+                  <circle cx="130" cy="130" r="9" class="p0" />
+                  <circle cx="30" cy="30" r="9" class="p0" />
+                  <circle cx="130" cy="30" r="9" class="p1" />
+                </svg>
+                <figcaption>AND: one line works.</figcaption>
+              </figure>
+              <figure>
+                <svg
+                  viewBox="0 0 160 160"
+                  class="sketch"
+                  role="img"
+                  aria-label="XOR: the two 1s are on opposite corners, so no single line separates them from the 0s"
+                >
+                  <rect x="20" y="20" width="120" height="120" class="sq" />
+                  <circle cx="30" cy="130" r="9" class="p0" />
+                  <circle cx="130" cy="130" r="9" class="p1" />
+                  <circle cx="30" cy="30" r="9" class="p1" />
+                  <circle cx="130" cy="30" r="9" class="p0" />
+                </svg>
+                <figcaption>XOR: no single line works.</figcaption>
+              </figure>
+            </div>
+            <p class="note2">
+              Each corner is one input: x1 runs left to right, x2 bottom to top.
+              Filled dots want 1, hollow dots want 0.
+            </p>
+          </section>
+
+          <section>
+            <h3>5. Hidden layers and ReLU</h3>
+            <p>
+              The fix is to add <b>hidden neurons</b> between the inputs and the
+              output. Each hidden neuron computes its own z, then passes it
+              through <b>ReLU</b>:
+            </p>
+            <p class="formula">ReLU(z) = z if z is above 0, otherwise 0</p>
+            <div class="relurow">
+              <svg
+                viewBox="0 0 200 110"
+                class="sketch relusvg"
+                role="img"
+                aria-label="ReLU: flat at 0 for negative z, then rising in a straight line"
+              >
+                <line x1="10" y1="90" x2="190" y2="90" class="axis" />
+                <line x1="100" y1="10" x2="100" y2="100" class="axis" />
+                <path d="M10,90 L100,90 L180,10" class="curve" />
+                <text x="186" y="104" class="ax">z</text>
+                <text x="106" y="18" class="ax">h</text>
+              </svg>
+              <p>
+                Negative sums are cut to 0; positive sums pass through
+                unchanged. So a hidden neuron is a <b>detector</b>: it stays
+                silent until its inputs push z above 0, then reports how far
+                above. In the table and on the network,
+                <code>−0.40 → 0.00</code> means ReLU cut a negative sum to 0.
+              </p>
+            </div>
+            <p>
+              The output neuron then works like the single neuron in section 2,
+              except its inputs are the hidden neurons' values. Each hidden
+              neuron can draw its own line, and the output combines them, which
+              is how the network handles XOR.
+            </p>
+            <p>
+              A <b>dead neuron</b> is a hidden neuron whose z is 0 or below for
+              every input, so it outputs 0 every time and contributes nothing.
+              If you see the "dead" label, raise its bias or its weights.
+            </p>
+            <details>
+              <summary>
+                Show spoiler: a full worked example (solves level 26, XOR)
+              </summary>
+              <p>
+                h1 counts how many inputs are on (weights 1 and 1, bias 0). h2
+                fires only when both are on (weights 1 and 1, bias −1). The
+                output takes 0.5 × h1 − 1 × h2 − 0.25:
+              </p>
+              <table class="mini">
+                <thead>
+                  <tr>
+                    <th>x1</th>
+                    <th>x2</th>
+                    <th>h1: z → h</th>
+                    <th>h2: z → h</th>
+                    <th>output z</th>
+                    <th>answer</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>0</td>
+                    <td>0</td>
+                    <td>0 → 0</td>
+                    <td>−1 → 0</td>
+                    <td>−0.25</td>
+                    <td>0</td>
+                  </tr>
+                  <tr>
+                    <td>0</td>
+                    <td>1</td>
+                    <td>1 → 1</td>
+                    <td>0 → 0</td>
+                    <td>+0.25</td>
+                    <td>1</td>
+                  </tr>
+                  <tr>
+                    <td>1</td>
+                    <td>0</td>
+                    <td>1 → 1</td>
+                    <td>0 → 0</td>
+                    <td>+0.25</td>
+                    <td>1</td>
+                  </tr>
+                  <tr>
+                    <td>1</td>
+                    <td>1</td>
+                    <td>2 → 2</td>
+                    <td>1 → 1</td>
+                    <td>−0.25</td>
+                    <td>0</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p>
+                On (1, 1), h2 wakes up and cancels h1's count, which pulls the
+                answer back to 0.
+              </p>
+            </details>
+          </section>
+
+          <section>
+            <h3>6. Tips</h3>
+            <ul>
+              <li>
+                Set the bias first: it decides the answer when every input is 0.
+              </li>
+              <li>Use a weight of 0 to make a neuron ignore an input.</li>
+              <li>
+                When inputs form a number, like x1 x2 x3 in "5 or more," give
+                higher bits bigger weights.
+              </li>
+              <li>
+                For hidden levels, decide what each hidden neuron should detect
+                before touching any numbers.
+              </li>
+              <li>
+                Hover rows constantly. The row that's wrong usually tells you
+                which number to move.
+              </li>
+            </ul>
+          </section>
+        </div>
+      </section>
+
+      <section class="boardpanel" id="boardpanel" hidden>
+        <div class="boardhead">
+          <h2>Leaderboard</h2>
+          <button id="boardback" type="button">Back to puzzle</button>
+        </div>
+        <p class="boardnote">
+          Best run per player on each level. Sign in with GitHub to submit your
+          scores.
+        </p>
+        <div class="boardpick">
+          <label for="boardcat">Section</label>
+          <select id="boardcat"></select>
+        </div>
+        <div class="grid" id="boardgrid"></div>
+        <div class="boardmeta">
+          <h3 class="boardlevel" id="boardlevel"></h3>
+          <span class="myrank" id="myrank"></span>
+        </div>
+        <div class="ttwrap">
+          <table class="boardtable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th class="pl">player</th>
+                <th>score</th>
+                <th>accuracy</th>
+                <th>margin</th>
+                <th>time left</th>
+                <th class="when">timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="boardbody"></tbody>
+          </table>
+        </div>
+        <div class="boardfoot" id="pager" hidden>
+          <button class="clearbtn" id="pgtop" type="button">Back to top</button>
+          <button class="clearbtn" id="pgme" type="button">
+            Jump to my score
+          </button>
+          <button
+            class="clearbtn"
+            id="pgprev"
+            type="button"
+            aria-label="Previous page"
+          >
+            ‹ Prev
+          </button>
+          <span class="pginfo" id="pginfo"></span>
+          <button
+            class="clearbtn"
+            id="pgnext"
+            type="button"
+            aria-label="Next page"
+          >
+            Next ›
+          </button>
+        </div>
+      </section>
     </main>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

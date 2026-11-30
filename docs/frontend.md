@@ -1,0 +1,36 @@
+# Frontend
+
+Component doc for `frontend/` and FastAPI's static asset mount (`FRONTEND_DIST_DIR`).
+
+## Purpose
+Deliver the playable browser puzzle UI (ported from the frozen prototype) in Vite + strict plain TypeScript, sharing an exact integer forward-pass mirror with the Python backend (`shared/levels.json` and `shared/engine-test-vectors.json`) and talking to the real `/api/*` endpoints for GitHub OAuth, server-owned clocks, scoring, and paginated leaderboards.
+
+## Architecture
+- **Exact integer mirror (`src/engine.ts`, `src/levels.ts`):** all weights and biases are stored and edited in integer units `[-20, 20]` (1 unit = `0.05`). Forward passes, margins, and integer half-up margin bonuses match `backend/src/weightspace/engine.py` bit-for-bit, verified by Vitest against all 9 shared vectors in `shared/engine-test-vectors.json`.
+- **Typed API client (`src/api.ts`):** wraps `/api/me`, `/api/auth/logout`, `DELETE /api/me`, `/api/levels/{id}/start`, `/api/runs/{id}/submit`, `/api/runs/abandon`, and `/api/levels/{id}/leaderboard` with `credentials: 'same-origin'` and structured `ApiError` handling.
+- **Modular UI (`src/ui/` + `src/main.ts`):**
+  - `src/ui/network.ts`: interactive SVG network with collision-avoiding label placement, knob-drag and arrow-key editing, hover/pin flow contributions, hidden-node ReLU mini-glyphs, and dead-neuron detection.
+  - `src/ui/plot.ts`: 1D curve, 2D color map with zero-crossing contour, and rotatable 3D cube with sliced volume shading, marching-tetrahedra zero surface, 3D orientation widget, hover tooltips, and click-to-pin.
+  - `src/ui/leaderboard.ts`: real paginated leaderboard (10 per page) with "you" highlighting, "Jump to my score" (`my_rank`), and section/level filtering.
+  - `src/ui/format.ts`: number, timer, timestamp, and HTML escaping helpers.
+  - `src/main.ts`: state machine coordinating auth, server-owned runs, guest practice mode, two-click mid-run weight reset, dark mode, HELP, and full-screen level select.
+- **Single-origin serving:** FastAPI mounts `frontend/dist` at `/` after the `/api` router whenever `FRONTEND_DIST_DIR` (default `frontend/dist`) exists, so production (Render) and local full-stack testing serve the UI and API from the same origin (`http://localhost:8000`) with zero CORS/cookie friction.
+
+## Local playtesting workflows
+- **Full-stack (recommended for OAuth + live DB testing):**
+  ```bash
+  npm --prefix frontend run build
+  set -a && source .env && set +a
+  uv --directory backend run uvicorn weightspace.api.app:get_app --factory --port 8000
+  ```
+  Open `http://localhost:8000`.
+- **UI hot-reload dev mode (fast CSS/TS iteration):**
+  Keep FastAPI running on `:8000`, and in a second terminal run `npm --prefix frontend run dev` (`http://localhost:5173`, which proxies `/api/*` to `:8000`).
+
+## Verification
+- `npm --prefix frontend run typecheck` (`tsc --noEmit`)
+- `npm --prefix frontend run lint` (`eslint src tests`)
+- `npm --prefix frontend run format:check` (`prettier --check`)
+- `npm --prefix frontend run test` (`vitest run`, 19 tests including all 9 Python/TS parity vectors)
+- `npm --prefix frontend run build` (`vite build`)
+- `uv --directory backend run pytest -v` (includes static-mount verification)

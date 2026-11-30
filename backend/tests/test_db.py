@@ -370,3 +370,18 @@ def test_best_runs_upsert_and_leaderboard_ordering(
             "SELECT COUNT(*) FROM runs WHERE user_id = %s;", (alice.user_id,)
         )
         assert cur.fetchone() == (4,)
+
+    # solved level ids only include levels where rows_correct == total_rows.
+    assert queries.get_solved_level_ids(db_conn, alice.user_id) == ("xor",)
+    partial_start = queries.start_run(
+        db_conn, alice.user_id, "and", 120, started_at=t0
+    )
+    queries.complete_run(
+        db_conn,
+        run_id=partial_start.run_id,
+        user_id=alice.user_id,
+        eval_result=_sample_eval(score=2000, rows_correct=2, total_rows=4),
+        weights_payload={"weights": {}, "biases": {}},
+        submitted_at=t0 + datetime.timedelta(seconds=5),
+    )
+    assert queries.get_solved_level_ids(db_conn, alice.user_id) == ("xor",)

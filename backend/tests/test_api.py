@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime
 import os
+import pathlib
 import uuid
 from collections.abc import Iterator
 from typing import Any
@@ -115,6 +116,7 @@ def api_env(
         session_cookie_secure=False,
         session_ttl_days=14,
         submit_grace_seconds=1,
+        metrics_token="test-metrics-token",
     )
     mock_http = _make_github_mock_client(
         {"code-alice": (101, "alice"), "code-bob": (102, "bob")}
@@ -185,10 +187,7 @@ def test_health_and_levels(
     client, _ = api_env
     health = client.get("/api/health")
     assert health.status_code == 200
-    body = health.json()
-    assert body["status"] == "ok"
-    assert body["db"] == "ok"
-    assert body["scoring_latency_ms"]["count"] == 0
+    assert health.json() == {"status": "ok"}
 
     lvls = client.get("/api/levels")
     assert lvls.status_code == 200
@@ -250,6 +249,11 @@ def test_oauth_login_logout_and_account_deletion(
         json={"weights": {"x1-y": -20}, "biases": {"y": 10}},
     )
     assert submit.status_code == 200
+    me_after = client.get("/api/me").json()["user"]
+    assert me_after["solved_level_ids"] == ["not"]
+    assert me_after["best_scores"]["not"] == submit.json()["score"]
+    assert submit.json()["prev_rank"] is None
+    assert submit.json()["prev_best_score"] is None
     lb_before = client.get("/api/levels/not/leaderboard").json()
     assert lb_before["total_players"] == 1
 
@@ -290,8 +294,12 @@ def test_run_scoring_double_submit_and_grace_window(
     assert result["score"] == 2580
     assert result["my_rank"] == 1
 
-    # health now records 1 scoring latency sample.
-    assert client.get("/api/health").json()["scoring_latency_ms"]["count"] == 1
+    # metrics endpoint now records 1 scoring latency sample.
+    metrics_resp = client.get(
+        "/api/metrics", headers={"Authorization": "Bearer test-metrics-token"}
+    )
+    assert metrics_resp.status_code == 200
+    assert metrics_resp.json()["scoring_latency_ms"]["count"] == 1
 
     # double submit returns 409.
     dup = client.post(
@@ -416,3 +424,41 @@ def test_switching_levels_mid_run_invalidates_previous_run(
         json={"weights": {"x1-y": -20}, "biases": {"y": 10}},
     )
     assert stale_submit.status_code == 409
+
+
+def test_serves_built_frontend_when_dist_dir_exists(
+    migrated_api_db_url: str, tmp_path: pathlib.Path
+) -> None:
+    (tmp_path / "index.html").write_text(
+        "<!doctype html><title>weightspace</title>", encoding="utf-8"
+    )
+    settings = config.Settings(
+        database_url=migrated_api_db_url,
+        frontend_dist_dir=tmp_path,
+    )
+    application = api_app.create_app(settings=settings)
+    with testclient.TestClient(application) as client:
+        root = client.get("/")
+        assert root.status_code == 200
+        assert "<title>weightspace</title>" in root.text
+        assert client.get("/api/health").status_code == 200
+        # metrics is disabled (404) when metrics_token is unset.
+        assert client.get("/api/metrics").status_code == 404
+
+
+def test_metrics_requires_bearer_token(
+    api_env: tuple[testclient.TestClient, _MutableClock],
+) -> None:
+    client, _ = api_env
+    assert client.get("/api/metrics").status_code == 401
+    assert (
+        client.get(
+            "/api/metrics", headers={"Authorization": "Bearer wrong-token"}
+        ).status_code
+        == 401
+    )
+    ok = client.get(
+        "/api/metrics", headers={"Authorization": "Bearer test-metrics-token"}
+    )
+    assert ok.status_code == 200
+    assert ok.json()["scoring_latency_ms"]["count"] == 0

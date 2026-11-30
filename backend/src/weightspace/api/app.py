@@ -6,6 +6,7 @@ import contextlib
 import datetime
 import logging
 import math
+import secrets
 import time
 import uuid
 from collections.abc import AsyncIterator, Callable
@@ -13,7 +14,7 @@ from typing import Any
 
 import fastapi
 import httpx2
-from fastapi import responses
+from fastapi import responses, staticfiles
 
 from weightspace import engine, levels
 from weightspace.api import auth, config, metrics, schemas
@@ -159,8 +160,13 @@ def _register_auth_routes(router: fastapi.APIRouter) -> None:
     @router.get("/me", response_model=schemas.MeResponse)
     def get_me(request: fastapi.Request) -> schemas.MeResponse:
         user = _resolve_current_user(request)
+        if user is None:
+            return schemas.MeResponse(user=None)
+        with request.app.state.pool.connection() as conn:
+            solved = queries.get_solved_level_ids(conn, user.user_id)
+            best_scores = queries.get_user_best_scores(conn, user.user_id)
         return schemas.MeResponse(
-            user=schemas.UserResponse.from_user(user) if user else None
+            user=schemas.UserResponse.from_user(user, solved, best_scores)
         )
 
     @router.post("/auth/logout")
@@ -267,6 +273,11 @@ def _register_game_routes(router: fastapi.APIRouter) -> None:
             duration_ms = (time.perf_counter() - t0) * 1000.0
             request.app.state.latency.record(duration_ms)
 
+            prev_rank = queries.get_user_rank(conn, level.id, user.user_id)
+            prev_best_score = queries.get_user_best_scores(
+                conn, user.user_id
+            ).get(level.id)
+
             try:
                 saved = queries.complete_run(
                     conn,
@@ -298,6 +309,8 @@ def _register_game_routes(router: fastapi.APIRouter) -> None:
             seconds_left=saved.seconds_left,
             submitted_at=saved.submitted_at,
             my_rank=my_rank,
+            prev_rank=prev_rank,
+            prev_best_score=prev_best_score,
         )
 
     @router.get(
@@ -394,19 +407,43 @@ def create_app(
     router = fastapi.APIRouter(prefix="/api")
 
     @router.get("/health")
-    def health(request: fastapi.Request) -> dict[str, Any]:
+    def health(request: fastapi.Request) -> dict[str, str]:
         with request.app.state.pool.connection() as conn, conn.cursor() as cur:
             cur.execute("SELECT 1;")
             cur.fetchone()
+        return {"status": "ok"}
+
+    @router.get("/metrics")
+    def get_metrics(request: fastapi.Request) -> dict[str, Any]:
+        expected: str = request.app.state.settings.metrics_token
+        if not expected:
+            raise fastapi.HTTPException(
+                status_code=fastapi.status.HTTP_404_NOT_FOUND,
+                detail="Metrics endpoint is disabled.",
+            )
+        header = request.headers.get("Authorization", "")
+        prefix = "Bearer "
+        provided = header[len(prefix) :] if header.startswith(prefix) else ""
+        if not provided or not secrets.compare_digest(provided, expected):
+            raise fastapi.HTTPException(
+                status_code=fastapi.status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or missing metrics token.",
+            )
         return {
-            "status": "ok",
-            "db": "ok",
             "scoring_latency_ms": request.app.state.latency.snapshot(),
         }
 
     _register_auth_routes(router)
     _register_game_routes(router)
     app.include_router(router)
+
+    dist_dir = resolved_settings.frontend_dist_dir
+    if dist_dir is not None and dist_dir.is_dir():
+        app.mount(
+            "/",
+            staticfiles.StaticFiles(directory=str(dist_dir), html=True),
+            name="frontend",
+        )
     return app
 
 
