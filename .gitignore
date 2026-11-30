@@ -24,6 +24,7 @@ ENV/
 
 # Environment / secrets
 .env
+.secrets
 .env.*
 !.env.example
 
