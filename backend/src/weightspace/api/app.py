@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import datetime
+import functools
 import logging
 import math
 import secrets
@@ -17,12 +18,52 @@ import httpx2
 from fastapi import responses, staticfiles
 
 from weightspace import engine, levels
-from weightspace.api import auth, config, metrics, schemas
+from weightspace.api import auth, config, metrics, ratelimit, schemas
 from weightspace.db import connection, queries
 
 logger = logging.getLogger(__name__)
 
 MAX_LEADERBOARD_LIMIT = 100
+MAX_REQUEST_BODY_BYTES = 16_384
+SECURITY_CSP = (
+    "default-src 'self'; "
+    "style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; "
+    "font-src 'self' https://fonts.gstatic.com; "
+    "img-src 'self' data:; "
+    "connect-src 'self'; "
+    "frame-ancestors 'none'; "
+    "base-uri 'self'; "
+    "form-action 'self'"
+)
+
+
+def _client_ip(request: fastapi.Request) -> str:
+    # trust CF-Connecting-IP only when Cloudflare's CF-Ray header is present;
+    # otherwise use the rightmost X-Forwarded-For entry appended by Render.
+    if request.headers.get("CF-Ray"):
+        cf_ip = request.headers.get("CF-Connecting-IP", "").strip()
+        if cf_ip:
+            return cf_ip
+    xff = request.headers.get("X-Forwarded-For", "").strip()
+    if xff:
+        return xff.split(",")[-1].strip()
+    return request.client.host if request.client else "unknown"
+
+
+@functools.lru_cache(maxsize=1)
+def _cached_level_responses() -> tuple[schemas.LevelResponse, ...]:
+    return tuple(
+        schemas.LevelResponse.from_level(lvl) for lvl in levels.load_levels()
+    )
+
+
+def _enforce_write_limit(request: fastapi.Request, user_id: int) -> None:
+    limiter: ratelimit.SlidingWindowLimiter = request.app.state.write_limiter
+    if not limiter.allow(str(user_id)):
+        raise fastapi.HTTPException(
+            status_code=fastapi.status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many requests. Please slow down.",
+        )
 
 
 def _default_clock() -> datetime.datetime:
@@ -131,6 +172,7 @@ def _register_auth_routes(router: fastapi.APIRouter) -> None:
         raw_token = auth.generate_token()
         token_hash = queries.hash_session_token(raw_token)
         with request.app.state.pool.connection() as conn:
+            queries.purge_expired_sessions(conn, now=now)
             user = queries.upsert_github_user(
                 conn, gh_user.github_id, gh_user.display_name
             )
@@ -193,10 +235,7 @@ def _register_auth_routes(router: fastapi.APIRouter) -> None:
 def _register_game_routes(router: fastapi.APIRouter) -> None:
     @router.get("/levels", response_model=list[schemas.LevelResponse])
     def list_levels() -> list[schemas.LevelResponse]:
-        return [
-            schemas.LevelResponse.from_level(lvl)
-            for lvl in levels.load_levels()
-        ]
+        return list(_cached_level_responses())
 
     @router.post(
         "/levels/{level_id}/start", response_model=schemas.StartRunResponse
@@ -205,6 +244,7 @@ def _register_game_routes(router: fastapi.APIRouter) -> None:
         level_id: str, request: fastapi.Request
     ) -> schemas.StartRunResponse:
         user = _require_user(request)
+        _enforce_write_limit(request, user.user_id)
         level = _get_level_or_404(level_id)
         now = request.app.state.clock()
         with request.app.state.pool.connection() as conn:
@@ -239,6 +279,7 @@ def _register_game_routes(router: fastapi.APIRouter) -> None:
         request: fastapi.Request,
     ) -> schemas.SubmitRunResponse:
         user = _require_user(request)
+        _enforce_write_limit(request, user.user_id)
         settings: config.Settings = request.app.state.settings
         now = request.app.state.clock()
 
@@ -376,6 +417,12 @@ def create_app(
         app.state.http_client = client
         app.state.clock = resolved_clock
         app.state.latency = metrics.LatencyTracker()
+        app.state.api_limiter = ratelimit.SlidingWindowLimiter(
+            resolved_settings.api_rate_limit_per_min, 60.0
+        )
+        app.state.write_limiter = ratelimit.SlidingWindowLimiter(
+            resolved_settings.write_rate_limit_per_min, 60.0
+        )
         try:
             yield
         finally:
@@ -384,21 +431,79 @@ def create_app(
                 client.close()
 
     app = fastapi.FastAPI(
-        title="weightspace", version="0.1.0", lifespan=lifespan
+        title="weightspace",
+        version="0.1.0",
+        docs_url=None,
+        redoc_url=None,
+        openapi_url=None,
+        lifespan=lifespan,
     )
 
     @app.middleware("http")
-    async def log_requests(
+    async def guard_and_log_requests(
         request: fastapi.Request,
         call_next: Callable[[fastapi.Request], Any],
     ) -> fastapi.Response:
+        content_length = request.headers.get("content-length")
+        if content_length is not None:
+            try:
+                if int(content_length) > MAX_REQUEST_BODY_BYTES:
+                    return responses.JSONResponse(
+                        status_code=fastapi.status.HTTP_413_CONTENT_TOO_LARGE,
+                        content={"detail": "Request body too large."},
+                    )
+            except ValueError:
+                return responses.JSONResponse(
+                    status_code=fastapi.status.HTTP_400_BAD_REQUEST,
+                    content={"detail": "Invalid Content-Length header."},
+                )
+        elif request.method in {"POST", "PUT", "PATCH"} and (
+            "chunked"
+            in request.headers.get("transfer-encoding", "").lower()
+        ):
+            return responses.JSONResponse(
+                status_code=fastapi.status.HTTP_411_LENGTH_REQUIRED,
+                content={"detail": "Content-Length header is required."},
+            )
+
+        path = request.url.path
+        if path.startswith("/api/") and request.method in {
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE",
+        }:
+            origin = request.headers.get("origin", "").rstrip("/")
+            allowed_origin = resolved_settings.app_base_url.rstrip("/")
+            if origin and origin != allowed_origin:
+                return responses.JSONResponse(
+                    status_code=fastapi.status.HTTP_403_FORBIDDEN,
+                    content={"detail": "Cross-origin request rejected."},
+                )
+
+        if path.startswith("/api/") and path != "/api/health":
+            limiter: ratelimit.SlidingWindowLimiter = (
+                request.app.state.api_limiter
+            )
+            if not limiter.allow(_client_ip(request)):
+                return responses.JSONResponse(
+                    status_code=fastapi.status.HTTP_429_TOO_MANY_REQUESTS,
+                    content={"detail": "Rate limit exceeded."},
+                )
+
         t0 = time.perf_counter()
         response: fastapi.Response = await call_next(request)
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault(
+            "Referrer-Policy", "strict-origin-when-cross-origin"
+        )
+        response.headers.setdefault("Content-Security-Policy", SECURITY_CSP)
         logger.info(
             "%s %s -> %d (%.2f ms)",
             request.method,
-            request.url.path,
+            path,
             response.status_code,
             elapsed_ms,
         )
@@ -407,10 +512,7 @@ def create_app(
     router = fastapi.APIRouter(prefix="/api")
 
     @router.get("/health")
-    def health(request: fastapi.Request) -> dict[str, str]:
-        with request.app.state.pool.connection() as conn, conn.cursor() as cur:
-            cur.execute("SELECT 1;")
-            cur.fetchone()
+    def health() -> dict[str, str]:
         return {"status": "ok"}
 
     @router.get("/metrics")
@@ -429,7 +531,11 @@ def create_app(
                 status_code=fastapi.status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid or missing metrics token.",
             )
+        with request.app.state.pool.connection() as conn, conn.cursor() as cur:
+            cur.execute("SELECT 1;")
+            cur.fetchone()
         return {
+            "db": "ok",
             "scoring_latency_ms": request.app.state.latency.snapshot(),
         }
 

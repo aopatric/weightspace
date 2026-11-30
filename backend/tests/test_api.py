@@ -16,7 +16,7 @@ import pytest
 from fastapi import testclient
 
 from weightspace.api import app as api_app
-from weightspace.api import auth, config, metrics
+from weightspace.api import auth, config, metrics, ratelimit
 from weightspace.db import migrate
 
 DEFAULT_TEST_DB_URL = (
@@ -461,4 +461,73 @@ def test_metrics_requires_bearer_token(
         "/api/metrics", headers={"Authorization": "Bearer test-metrics-token"}
     )
     assert ok.status_code == 200
+    assert ok.json()["db"] == "ok"
     assert ok.json()["scoring_latency_ms"]["count"] == 0
+
+
+def test_security_headers_disabled_docs_and_body_cap(
+    api_env: tuple[testclient.TestClient, _MutableClock],
+) -> None:
+    client, _ = api_env
+    health = client.get("/api/health")
+    assert health.headers["x-content-type-options"] == "nosniff"
+    assert health.headers["x-frame-options"] == "DENY"
+    assert (
+        health.headers["referrer-policy"] == "strict-origin-when-cross-origin"
+    )
+    assert "default-src 'self'" in health.headers["content-security-policy"]
+
+    # swagger/openapi endpoints are disabled in production.
+    assert client.get("/docs").status_code == 404
+    assert client.get("/redoc").status_code == 404
+    assert client.get("/openapi.json").status_code == 404
+
+    # oversized request bodies are rejected with 413.
+    oversized = client.post(
+        f"/api/runs/{uuid.uuid4()}/submit",
+        content=b"x" * (api_app.MAX_REQUEST_BODY_BYTES + 1),
+        headers={"Content-Type": "application/json"},
+    )
+    assert oversized.status_code == 413
+
+    # chunked bodies without Content-Length are rejected with 411.
+    chunked = client.post(
+        f"/api/runs/{uuid.uuid4()}/submit",
+        headers={"Transfer-Encoding": "chunked"},
+    )
+    assert chunked.status_code == 411
+
+    # cross-origin state-changing requests are rejected with 403.
+    cross_origin = client.post(
+        "/api/auth/logout",
+        headers={"Origin": "https://evil.example.com"},
+    )
+    assert cross_origin.status_code == 403
+
+
+def test_sliding_window_limiter_unit() -> None:
+    limiter = ratelimit.SlidingWindowLimiter(
+        max_requests=2, window_seconds=10.0
+    )
+    assert limiter.allow("ip1", now=0.0) is True
+    assert limiter.allow("ip1", now=5.0) is True
+    assert limiter.allow("ip1", now=9.0) is False
+    assert limiter.allow("ip1", now=10.5) is True
+    assert limiter.allow("ip2", now=9.0) is True
+
+
+def test_api_rate_limit_enforced_and_health_exempt(
+    migrated_api_db_url: str,
+) -> None:
+    settings = config.Settings(
+        database_url=migrated_api_db_url,
+        api_rate_limit_per_min=2,
+        frontend_dist_dir=None,
+    )
+    application = api_app.create_app(settings=settings)
+    with testclient.TestClient(application) as client:
+        assert client.get("/api/levels").status_code == 200
+        assert client.get("/api/levels").status_code == 200
+        assert client.get("/api/levels").status_code == 429
+        # /api/health stays exempt so Render health checks never fail.
+        assert client.get("/api/health").status_code == 200
