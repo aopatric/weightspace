@@ -11,7 +11,7 @@ Browser -> Cloudflare (HTTPS + DDoS/rate limits) -> Render Docker container -> N
 
 ## Container layout (`Dockerfile`)
 1. **`frontend-builder` (`node:20-slim`):** installs `frontend/package-lock.json` via `npm ci` and builds `/app/frontend/dist` with Vite.
-2. **`backend-builder` (`ghcr.io/astral-sh/uv:0.12.13-python3.12-bookworm-slim`):** installs locked runtime dependencies (`uv sync --frozen --no-dev`) into `/app/backend/.venv`.
+2. **`backend-builder` (`python:3.12-slim-bookworm` + `ghcr.io/astral-sh/uv:0.12.13`):** installs locked runtime dependencies (`uv sync --frozen --no-dev`) into `/app/backend/.venv`.
 3. **`runtime` (`python:3.12-slim-bookworm`):** copies only `.venv`, `backend/src`, `backend/migrations`, `shared`, `frontend/dist`, and `scripts/start.sh`; drops privileges to non-root user `app`.
 4. **Entrypoint (`scripts/start.sh`):** runs `python -m weightspace.db.migrate` to apply any pending SQL migrations idempotently, then `exec`s `uvicorn` as PID 1 with `--proxy-headers --forwarded-allow-ips="*"`.
 

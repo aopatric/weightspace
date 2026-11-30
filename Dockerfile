@@ -11,7 +11,8 @@ COPY frontend ./
 RUN npm run build
 
 # stage 2: install locked runtime Python dependencies with uv.
-FROM ghcr.io/astral-sh/uv:0.12.13-python3.12-bookworm-slim AS backend-builder
+FROM python:3.12-slim-bookworm AS backend-builder
+COPY --from=ghcr.io/astral-sh/uv:0.12.13 /uv /uvx /bin/
 
 WORKDIR /app/backend
 ENV UV_COMPILE_BYTECODE=1 \
