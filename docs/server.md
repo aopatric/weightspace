@@ -9,8 +9,8 @@ Expose a minimal, server-authoritative FastAPI HTTP API under `/api` that handle
 
 | Method | Path | Auth | Behavior |
 |---|---|---|---|
-| `GET` | `/api/health` | Public | Verifies Postgres connectivity (`SELECT 1`) and returns minimal `{"status": "ok"}`. |
-| `GET` | `/api/metrics` | Bearer (`METRICS_TOKEN`) | Returns in-memory scoring latency stats (`count`, `window_count`, `p50_ms`, `p95_ms`). Disabled (`404`) when `METRICS_TOKEN` is unset; returns `401` on invalid/missing bearer token. |
+| `GET` | `/api/health` | Public | Pure in-process liveness check returning `{"status": "ok"}` (no DB query, so Render health checks let Neon auto-suspend). |
+| `GET` | `/api/metrics` | Bearer (`METRICS_TOKEN`) | Verifies Postgres connectivity (`SELECT 1`) and returns `{"db": "ok", "scoring_latency_ms": ...}`. Disabled (`404`) when `METRICS_TOKEN` is unset; returns `401` on invalid/missing bearer token. |
 | `GET` | `/api/auth/github` | Public | Sets a short-lived `HttpOnly` CSRF `ws_oauth_state` cookie and redirects (`302`) to GitHub's authorize page. |
 | `GET` | `/api/auth/github/callback` | Public | Verifies `state` in constant time, exchanges `code` server-to-server for GitHub's `id` and `login` (discarding the GitHub access token), upserts `users`, stores the SHA-256 session hash in `sessions`, sets `HttpOnly; SameSite=Lax` `ws_session`, and redirects to `/`. |
 | `GET` | `/api/me` | Public | Returns `{"user": {"user_id", "display_name", "solved_level_ids", "best_scores"}}` or `{"user": null}` for guests. |
@@ -28,6 +28,13 @@ Expose a minimal, server-authoritative FastAPI HTTP API under `/api` that handle
 - `-SUBMIT_GRACE_SECONDS <= remaining < 0`: accepted with `seconds_left = 0` (absorbs minor network latency without allowing post-expiry stalling).
 - `remaining < -SUBMIT_GRACE_SECONDS`: rejected with `409 Conflict` (`"Run has expired."`) and the stale `active_runs` row is removed.
 - Invalid weights/biases return `422 Unprocessable Content` without consuming the active run.
+
+## Security & abuse controls
+- `/docs`, `/redoc`, and `/openapi.json` are disabled.
+- Every response includes `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and a strict `Content-Security-Policy`.
+- Request bodies larger than 16 KB return `413 Content Too Large`.
+- In-memory sliding-window rate limits (`ratelimit.py`): 120 req/min per IP on `/api/*` (exempting `/api/health`), and 30 req/min per signed-in user on `/start` and `/submit`.
+- Expired `sessions` rows are purged automatically during GitHub OAuth login.
 
 ## Running locally
 ```bash
@@ -48,4 +55,4 @@ uv --directory backend run uvicorn weightspace.api.app:get_app --factory --reloa
 ## Verification
 - `uv --directory backend run ruff check src tests`
 - `uv --directory backend run sqlfluff lint --config .sqlfluff migrations ../infra/postgres`
-- `uv --directory backend run pytest -v` (65 tests total across levels, engine, database, and API)
+- `uv --directory backend run pytest -v` (68 tests total across levels, engine, database, and API)

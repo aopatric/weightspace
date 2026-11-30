@@ -68,5 +68,6 @@ def create_pool(
         conninfo=resolved_conninfo,
         min_size=min_size,
         max_size=max_size,
+        kwargs={"connect_timeout": 5},
         open=True,
     )

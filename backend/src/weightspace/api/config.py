@@ -11,6 +11,8 @@ from weightspace.db import connection
 DEFAULT_APP_BASE_URL = "http://localhost:8000"
 DEFAULT_SESSION_TTL_DAYS = 14
 DEFAULT_SUBMIT_GRACE_SECONDS = 1
+DEFAULT_API_RATE_LIMIT_PER_MIN = 120
+DEFAULT_WRITE_RATE_LIMIT_PER_MIN = 30
 # repo layout: backend/src/weightspace/api/config.py -> frontend/dist/
 DEFAULT_FRONTEND_DIST_DIR: pathlib.Path = (
     pathlib.Path(__file__).resolve().parents[4] / "frontend" / "dist"
@@ -71,6 +73,8 @@ class Settings:
         session_ttl_days: session lifetime in days.
         submit_grace_seconds: post-expiry latency grace window in seconds.
         metrics_token: optional bearer token gating GET /api/metrics.
+        api_rate_limit_per_min: per-IP request cap per minute on /api/*.
+        write_rate_limit_per_min: per-user start/submit cap per minute.
         frontend_dist_dir: optional path to built frontend/dist static assets.
     """
 
@@ -82,6 +86,8 @@ class Settings:
     session_ttl_days: int = DEFAULT_SESSION_TTL_DAYS
     submit_grace_seconds: int = DEFAULT_SUBMIT_GRACE_SECONDS
     metrics_token: str = ""
+    api_rate_limit_per_min: int = DEFAULT_API_RATE_LIMIT_PER_MIN
+    write_rate_limit_per_min: int = DEFAULT_WRITE_RATE_LIMIT_PER_MIN
     frontend_dist_dir: pathlib.Path | None = DEFAULT_FRONTEND_DIST_DIR
 
     @property
@@ -129,6 +135,16 @@ class Settings:
                 name="SUBMIT_GRACE_SECONDS",
             ),
             metrics_token=os.environ.get("METRICS_TOKEN", "").strip(),
+            api_rate_limit_per_min=_parse_positive_int(
+                os.environ.get("API_RATE_LIMIT_PER_MIN"),
+                default=DEFAULT_API_RATE_LIMIT_PER_MIN,
+                name="API_RATE_LIMIT_PER_MIN",
+            ),
+            write_rate_limit_per_min=_parse_positive_int(
+                os.environ.get("WRITE_RATE_LIMIT_PER_MIN"),
+                default=DEFAULT_WRITE_RATE_LIMIT_PER_MIN,
+                name="WRITE_RATE_LIMIT_PER_MIN",
+            ),
             frontend_dist_dir=pathlib.Path(
                 os.environ.get(
                     "FRONTEND_DIST_DIR", str(DEFAULT_FRONTEND_DIST_DIR)

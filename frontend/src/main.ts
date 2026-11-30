@@ -121,13 +121,16 @@ function bootstrap(): void {
   } catch {
     // ignore storage errors in restricted browser contexts.
   }
+  let hashMatched = false;
   if (!restoredFromSession && window.location.hash.length > 1) {
     const slug = decodeURIComponent(window.location.hash.slice(1));
     const found = allLevels.findIndex((lvl) => lvl.id === slug);
     if (found >= 0) {
       currentIdx = found;
+      hashMatched = true;
     }
   }
+  const hasDirectTarget = restoredFromSession || hashMatched;
   let activeRow: number | null = null;
   let pinnedRow: number | null = null;
   let submitting = false;
@@ -1076,6 +1079,10 @@ function bootstrap(): void {
 
   renderAccount();
   renderPuzzle();
+  if (!hasDirectTarget) {
+    showOnly('home');
+    window.history.replaceState(null, '', window.location.pathname);
+  }
 
   // resolve initial GitHub session from /api/me.
   void api
