@@ -27,11 +27,19 @@ cd backend && uv run pytest
 1. Root `.env` must set `POSTGRES_PASSWORD=<any value>` for **every** compose command, the staging profile included: compose interpolates the whole file, and the dev `postgres` service requires it.
 2. Copy `.env.staging.example` to `.env.staging` (gitignored) and replace every `<...>` placeholder: staging DB user/password (also used in its `DATABASE_URL`, host `postgres-staging`, DB `weightspace_staging`) and your **dev** GitHub OAuth app.
 3. Dev OAuth app: create one on GitHub with callback `http://localhost:8000/api/auth/github/callback`. Never use the production app's credentials.
-4. Start it:
+4. Start it with one command:
    ```bash
-   docker compose --profile staging up --build
+   scripts/launch-staging.sh           # check config, build, start, verify
+   scripts/launch-staging.sh --check   # re-run the checks on a running stack
+   scripts/launch-staging.sh --logs    # follow app logs
+   scripts/launch-staging.sh --down    # stop (keeps the staging DB volume)
    ```
-   Open `http://localhost:8000` (published on `127.0.0.1` only).
+   The checks confirm that this container answers on `:8000`, that `DEMO_MODE`
+   reaches it, that the demo routes and the demo build are served, and that the
+   OAuth `redirect_uri` is `http://localhost:8000/api/auth/github/callback`.
+   Secret values are never printed. Underneath it is
+   `docker compose --profile staging up --build -d`. Open `http://localhost:8000`
+   (published on `127.0.0.1` only).
 
 Services: `postgres-staging` (own volume `weightspace_staging_pgdata`, no published port, `pg_isready` healthcheck) and `app-staging` (Dockerfile target `staging`, starts once the DB is healthy). The dev `postgres` service and its data are untouched. Both `env_file`s are optional, so other compose commands work without `.env.staging`; `start-staging.sh` fails fast if `DATABASE_URL` is missing.
 
