@@ -1,6 +1,10 @@
 import { defineConfig } from 'vitest/config';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  define: {
+    // build-time switch: the demo panel ships only in `--mode demo` builds.
+    __DEMO_BUILD__: JSON.stringify(mode === 'demo'),
+  },
   server: {
     port: 5173,
     fs: {
@@ -17,4 +21,4 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/**/*.test.ts'],
   },
-});
+}));
