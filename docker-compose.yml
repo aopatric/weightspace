@@ -1,10 +1,11 @@
 services:
+  # local dev/test database. POSTGRES_PASSWORD comes from the gitignored root .env.
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: weightspace
-      POSTGRES_PASSWORD: weightspace_dev_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
       POSTGRES_DB: weightspace
     ports:
       - "127.0.0.1:5432:5432"
@@ -17,5 +18,39 @@ services:
       timeout: 3s
       retries: 10
 
+  # local staging: docker compose --profile staging up --build
+  # credentials come from the gitignored .env.staging (see .env.staging.example).
+  postgres-staging:
+    image: postgres:17-alpine
+    profiles: ["staging"]
+    restart: unless-stopped
+    env_file:
+      - path: .env.staging
+        required: false
+    environment:
+      POSTGRES_DB: weightspace_staging
+    volumes:
+      - weightspace_staging_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER:-postgres}\" -d weightspace_staging"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app-staging:
+    build:
+      context: .
+      target: staging
+    profiles: ["staging"]
+    env_file:
+      - path: .env.staging
+        required: false
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres-staging:
+        condition: service_healthy
+
 volumes:
   weightspace_pgdata:
+  weightspace_staging_pgdata:
