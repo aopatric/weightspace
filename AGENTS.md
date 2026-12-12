@@ -15,7 +15,8 @@
 - Tests and local runs use only local Postgres databases named `*_test` (or
   the dev compose DB). Never point any database URL at Neon or another
   remote host.
-- Real secrets live only in the production host's environment. Use obvious
-  placeholders in tests, fixtures and docs.
+- Commit no credentials of any kind, local dev and CI passwords included.
+  Real values live in gitignored `.env` files or the production host's
+  environment; tests, fixtures and docs use obvious placeholders.
 - The frontend bundle is public and reads no environment variables; config
   and secrets stay in the backend.
