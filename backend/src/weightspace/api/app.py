@@ -10,7 +10,7 @@ import math
 import secrets
 import time
 import uuid
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Callable, Sequence
 from typing import Any
 
 import fastapi
@@ -391,6 +391,7 @@ def create_app(
     *,
     http_client: httpx2.Client | None = None,
     clock: Callable[[], datetime.datetime] | None = None,
+    extra_routers: Sequence[fastapi.APIRouter] = (),
 ) -> fastapi.FastAPI:
     """constructs the weightspace FastAPI application.
 
@@ -398,6 +399,8 @@ def create_app(
         settings: explicit Settings; defaults to Settings.from_env().
         http_client: optional outbound httpx2.Client (injectable for tests).
         clock: optional UTC clock callable (injectable for timer tests).
+        extra_routers: additional routers included after the built-in API
+            routes and before the static frontend mount.
 
     Returns:
         configured FastAPI application instance.
@@ -541,6 +544,9 @@ def create_app(
     _register_auth_routes(router)
     _register_game_routes(router)
     app.include_router(router)
+    # include before the static "/" mount, which would otherwise shadow them.
+    for extra_router in extra_routers:
+        app.include_router(extra_router)
 
     dist_dir = resolved_settings.frontend_dist_dir
     if dist_dir is not None and dist_dir.is_dir():
