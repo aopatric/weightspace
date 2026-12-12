@@ -79,7 +79,7 @@ Request guards on every demo route:
 - `src/demo-api.ts` holds the typed demo calls (JSON content type + `X-Demo-Request: 1`); `src/ui/demo.ts` renders the panel with element APIs, never `innerHTML` with server data.
 
 ## CI, verify and gitleaks
-Applied via the human-applied `.dev-harness/local-staging-ci.patch`:
+In `.github/workflows/ci.yml` and `scripts/verify.*`:
 - **Backend job:** Postgres service with `POSTGRES_HOST_AUTH_METHOD: trust` and a password-free `TEST_DATABASE_URL`; ruff over `src tests demo`.
 - **Frontend job / verify build check:** `npm run build && ! grep -rqF /api/demo dist`.
 - **Docker job:** shellcheck both start scripts; the default-target image must have no `/app/backend/tests`, no `/app/backend/demo`, no importable `weightspace_demo` or `pytest`, and no `/api/demo` in `frontend/dist`; the `staging` target must build.

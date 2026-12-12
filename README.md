@@ -26,7 +26,7 @@ npm --prefix frontend run build
 uv --directory backend run uvicorn weightspace.api.app:get_app --factory --port 8000
 ```
 
-tests need no Docker: `cd backend && uv run pytest` starts a throwaway Postgres (needs PostgreSQL 17 server binaries) unless `TEST_DATABASE_URL` points at a local `*_test` database. local staging with demo tools: `docker compose --profile staging up --build`. see [docs/staging.md](docs/staging.md).
+tests need no Docker: `cd backend && uv run pytest` starts a throwaway Postgres (needs PostgreSQL 17 server binaries) unless `TEST_DATABASE_URL` points at a local `*_test` database. local staging with demo tools: `scripts/launch-staging.sh` (wraps `docker compose --profile staging up --build -d` and checks the setup). see [docs/staging.md](docs/staging.md).
 
 ## docs
 - [docs/engine.md](docs/engine.md) — exact integer forward pass, margin bonus, and 43 static levels
