@@ -37,8 +37,9 @@ Expose a minimal, server-authoritative FastAPI HTTP API under `/api` that handle
 - Expired `sessions` rows are purged automatically during GitHub OAuth login.
 
 ## Running locally
+Start `docker compose up -d postgres` first (needs `POSTGRES_PASSWORD` in the gitignored root `.env`); `<password>` below is that value.
 ```bash
-export DATABASE_URL=postgresql://weightspace:weightspace_dev_password@127.0.0.1:5432/weightspace
+export DATABASE_URL=postgresql://weightspace:<password>@127.0.0.1:5432/weightspace
 export GITHUB_CLIENT_ID=...
 export GITHUB_CLIENT_SECRET=...
 uv --directory backend run uvicorn weightspace.api.app:get_app --factory --reload --port 8000

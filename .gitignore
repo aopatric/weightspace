@@ -27,6 +27,7 @@ ENV/
 .secrets
 .env.*
 !.env.example
+!.env.staging.example
 
 # Testing / coverage
 .pytest_cache/

@@ -23,13 +23,13 @@ Five application tables (plus `schema_migrations`, created automatically by `mig
 - **Account deletion (`queries.delete_user`):** deletes the `users` row and cascades to `sessions`, `active_runs`, `runs`, and `best_runs`.
 
 ## Local development & migrations
-1. Start local Postgres 17 (creates both `weightspace` dev DB and `weightspace_test` test DB, backed by the named Docker volume `weightspace_pgdata`):
+1. Set `POSTGRES_PASSWORD=<password>` in the gitignored root `.env` (compose refuses to start without it; an existing `weightspace_pgdata` volume keeps the password it was created with), then start local Postgres 17 (creates both `weightspace` dev DB and `weightspace_test` test DB, backed by the named Docker volume `weightspace_pgdata`):
    ```bash
-   docker compose up -d
+   docker compose up -d postgres
    ```
-2. Copy `.env.example` to `.env` (or export `DATABASE_URL`):
+2. Copy `.env.example` to `.env` (or export `DATABASE_URL`), using the `<password>` from your root `.env`:
    ```bash
-   export DATABASE_URL=postgresql://weightspace:weightspace_dev_password@127.0.0.1:5432/weightspace
+   export DATABASE_URL=postgresql://weightspace:<password>@127.0.0.1:5432/weightspace
    ```
 3. Apply pending migrations:
    ```bash

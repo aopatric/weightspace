@@ -17,3 +17,5 @@ frontend/dist
 frontend/tests
 **/__pycache__
 **/*.pyc
+.dev-harness
+.claude
