@@ -10,10 +10,15 @@ Browser -> Cloudflare (HTTPS + DDoS/rate limits) -> Render Docker container -> N
 ```
 
 ## Container layout (`Dockerfile`)
-1. **`frontend-builder` (`node:20-slim`):** installs `frontend/package-lock.json` via `npm ci` and builds `/app/frontend/dist` with Vite.
-2. **`backend-builder` (`python:3.12-slim-bookworm` + `ghcr.io/astral-sh/uv:0.12.13`):** installs locked runtime dependencies (`uv sync --frozen --no-dev`) into `/app/backend/.venv`.
-3. **`runtime` (`python:3.12-slim-bookworm`):** copies only `.venv`, `backend/src`, `backend/migrations`, `shared`, `frontend/dist`, and `scripts/start.sh`; drops privileges to non-root user `app`.
-4. **Entrypoint (`scripts/start.sh`):** runs `python -m weightspace.db.migrate` to apply any pending SQL migrations idempotently, then `exec`s `uvicorn` as PID 1 with `--proxy-headers --forwarded-allow-ips="*"`.
+Stage order matters: production (`runtime`) is the **last** stage, so a plain `docker build .` builds it. Render builds `main` with this default target. The `staging` target is local-only and never deployed (see `docs/staging.md`); BuildKit skips its extra stages for the default target.
+
+1. **`frontend-builder` (`node:20-slim`):** installs `frontend/package-lock.json` via `npm ci` and builds `/app/frontend/dist` with Vite (`npm run build`).
+2. **`frontend-builder-demo` (staging only):** rebuilds the bundle with `npm run build:demo`.
+3. **`backend-builder` (`python:3.12-slim-bookworm` + `ghcr.io/astral-sh/uv:0.12.13`):** installs locked runtime dependencies (`uv sync --frozen --no-dev`) into `/app/backend/.venv`.
+4. **`runtime-base` (`python:3.12-slim-bookworm`):** copies only `.venv`, `backend/src`, `backend/migrations`, `shared`, and `scripts/start.sh`; creates non-root user `app`.
+5. **`staging` (local only, `--target staging`):** `runtime-base` plus `backend/demo` (on `PYTHONPATH`), the demo `dist`, and `scripts/start-staging.sh` as entrypoint.
+6. **`runtime` (default, production):** `runtime-base` plus the normal `frontend/dist`; drops privileges to `app`. No tests, demo code or dev dependencies.
+7. **Entrypoint (`scripts/start.sh`):** runs `python -m weightspace.db.migrate` to apply any pending SQL migrations idempotently, then `exec`s `uvicorn` as PID 1 with `--proxy-headers --forwarded-allow-ips="*"`.
 
 ## Required production environment variables (Render)
 | Variable | Value |
@@ -27,4 +32,6 @@ Browser -> Cloudflare (HTTPS + DDoS/rate limits) -> Render Docker container -> N
 
 ## Verification
 - CI runs `shellcheck scripts/start.sh`, `hadolint Dockerfile`, and `docker build --tag weightspace:ci .` on every push/PR to `main`.
+- CI (after the staging CI patch) also shellchecks `scripts/start-staging.sh`, checks the default-target image has no tests, demo code, `pytest` or `/api/demo` in its bundle, and builds `--target staging`.
 - Local container build check: `sudo docker build --tag weightspace:local .`
+- Local compose: every `docker compose` command needs `POSTGRES_PASSWORD=<any value>` in the gitignored root `.env` (compose interpolates the whole file). Local staging: `docker compose --profile staging up --build` (see `docs/staging.md`).
