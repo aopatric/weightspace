@@ -3,9 +3,7 @@
 from __future__ import annotations
 
 import datetime
-import os
 import uuid
-from collections.abc import Iterator
 from typing import Any
 
 import psycopg
@@ -13,11 +11,6 @@ import pytest
 
 from weightspace import engine
 from weightspace.db import connection, migrate, queries
-
-DEFAULT_TEST_DB_URL = (
-    "postgresql://weightspace:weightspace_dev_password"
-    "@127.0.0.1:5432/weightspace_test"
-)
 
 
 def _sample_eval(
@@ -41,35 +34,6 @@ def _sample_eval(
         seconds_left=seconds_left,
         score=score,
     )
-
-
-@pytest.fixture(scope="session")
-def test_db_url() -> str:
-    return os.environ.get("TEST_DATABASE_URL", DEFAULT_TEST_DB_URL)
-
-
-@pytest.fixture(scope="session")
-def migrated_db_url(test_db_url: str) -> str:
-    try:
-        with psycopg.connect(test_db_url, connect_timeout=3) as conn:
-            migrate.apply_migrations(conn)
-    except psycopg.OperationalError as exc:
-        pytest.skip(
-            f"Postgres test DB unavailable at {test_db_url}: {exc}. "
-            "Start it with `docker compose up -d`."
-        )
-    return test_db_url
-
-
-@pytest.fixture
-def db_conn(migrated_db_url: str) -> Iterator[psycopg.Connection[Any]]:
-    with psycopg.connect(migrated_db_url) as conn:
-        with conn.transaction(), conn.cursor() as cur:
-            cur.execute(
-                "TRUNCATE best_runs, runs, active_runs, sessions, users "
-                "RESTART IDENTITY CASCADE;"
-            )
-        yield conn
 
 
 # --- pure unit tests (no postgres required) ---
@@ -116,9 +80,11 @@ def test_migrations_are_idempotent(db_conn: psycopg.Connection[Any]) -> None:
     assert migrate.apply_migrations(db_conn) == []
 
 
-def test_connection_pool_executes_query(migrated_db_url: str) -> None:
+def test_connection_pool_executes_query(test_db_conninfo: str) -> None:
     with (
-        connection.create_pool(migrated_db_url, min_size=1, max_size=2) as pool,
+        connection.create_pool(
+            test_db_conninfo, min_size=1, max_size=2
+        ) as pool,
         pool.connection() as conn,
         conn.cursor() as cur,
     ):

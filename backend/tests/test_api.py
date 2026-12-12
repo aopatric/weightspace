@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import datetime
-import os
 import pathlib
 import uuid
 from collections.abc import Iterator
@@ -11,18 +10,11 @@ from typing import Any
 from urllib import parse as urllib_parse
 
 import httpx2
-import psycopg
 import pytest
 from fastapi import testclient
 
 from weightspace.api import app as api_app
 from weightspace.api import auth, config, metrics, ratelimit
-from weightspace.db import migrate
-
-DEFAULT_TEST_DB_URL = (
-    "postgresql://weightspace:weightspace_dev_password"
-    "@127.0.0.1:5432/weightspace_test"
-)
 
 
 class _MutableClock:
@@ -77,39 +69,15 @@ def _login_via_oauth(client: testclient.TestClient, code: str) -> None:
     assert cb_resp.headers["location"] == "/"
 
 
-@pytest.fixture(scope="session")
-def migrated_api_db_url() -> str:
-    url = os.environ.get("TEST_DATABASE_URL", DEFAULT_TEST_DB_URL)
-    try:
-        with psycopg.connect(url, connect_timeout=3) as conn:
-            migrate.apply_migrations(conn)
-    except psycopg.OperationalError as exc:
-        pytest.skip(
-            f"Postgres test DB unavailable at {url}: {exc}. "
-            "Start it with `docker compose up -d`."
-        )
-    return url
-
-
 @pytest.fixture
 def api_env(
-    migrated_api_db_url: str,
+    clean_db: str,
 ) -> Iterator[tuple[testclient.TestClient, _MutableClock]]:
-    with (
-        psycopg.connect(migrated_api_db_url) as conn,
-        conn.transaction(),
-        conn.cursor() as cur,
-    ):
-        cur.execute(
-            "TRUNCATE best_runs, runs, active_runs, sessions, users "
-            "RESTART IDENTITY CASCADE;"
-        )
-
     clock = _MutableClock(
         datetime.datetime(2026, 11, 29, 12, 0, tzinfo=datetime.UTC)
     )
     settings = config.Settings(
-        database_url=migrated_api_db_url,
+        database_url=clean_db,
         github_client_id="test-client-id",
         github_client_secret="test-client-secret",
         app_base_url="http://localhost:8000",
@@ -427,13 +395,13 @@ def test_switching_levels_mid_run_invalidates_previous_run(
 
 
 def test_serves_built_frontend_when_dist_dir_exists(
-    migrated_api_db_url: str, tmp_path: pathlib.Path
+    test_db_conninfo: str, tmp_path: pathlib.Path
 ) -> None:
     (tmp_path / "index.html").write_text(
         "<!doctype html><title>weightspace</title>", encoding="utf-8"
     )
     settings = config.Settings(
-        database_url=migrated_api_db_url,
+        database_url=test_db_conninfo,
         frontend_dist_dir=tmp_path,
     )
     application = api_app.create_app(settings=settings)
@@ -517,10 +485,10 @@ def test_sliding_window_limiter_unit() -> None:
 
 
 def test_api_rate_limit_enforced_and_health_exempt(
-    migrated_api_db_url: str,
+    test_db_conninfo: str,
 ) -> None:
     settings = config.Settings(
-        database_url=migrated_api_db_url,
+        database_url=test_db_conninfo,
         api_rate_limit_per_min=2,
         frontend_dist_dir=None,
     )
