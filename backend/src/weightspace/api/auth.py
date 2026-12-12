@@ -114,9 +114,7 @@ def exchange_github_code(
         token_resp.raise_for_status()
         token_data = token_resp.json()
     except (httpx2.HTTPError, ValueError) as exc:
-        raise OAuthError(
-            f"GitHub token exchange failed: {exc}"
-        ) from exc
+        raise OAuthError(f"GitHub token exchange failed: {exc}") from exc
 
     access_token = token_data.get("access_token")
     if not isinstance(access_token, str) or not access_token:

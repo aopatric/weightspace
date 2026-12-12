@@ -458,8 +458,7 @@ def create_app(
                     content={"detail": "Invalid Content-Length header."},
                 )
         elif request.method in {"POST", "PUT", "PATCH"} and (
-            "chunked"
-            in request.headers.get("transfer-encoding", "").lower()
+            "chunked" in request.headers.get("transfer-encoding", "").lower()
         ):
             return responses.JSONResponse(
                 status_code=fastapi.status.HTTP_411_LENGTH_REQUIRED,

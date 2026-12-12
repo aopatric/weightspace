@@ -27,14 +27,10 @@ def _parse_bool(raw: str | None, *, default: bool) -> bool:
         return True
     if lowered in {"0", "false", "no"}:
         return False
-    raise ValueError(
-        f"Boolean env var must be true/false/1/0, got {raw!r}."
-    )
+    raise ValueError(f"Boolean env var must be true/false/1/0, got {raw!r}.")
 
 
-def _parse_positive_int(
-    raw: str | None, *, default: int, name: str
-) -> int:
+def _parse_positive_int(raw: str | None, *, default: int, name: str) -> int:
     if raw is None or not raw.strip():
         return default
     try:
@@ -46,9 +42,7 @@ def _parse_positive_int(
     return parsed
 
 
-def _parse_nonnegative_int(
-    raw: str | None, *, default: int, name: str
-) -> int:
+def _parse_nonnegative_int(raw: str | None, *, default: int, name: str) -> int:
     if raw is None or not raw.strip():
         return default
     try:

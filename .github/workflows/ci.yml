@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, staging]
   pull_request:
-    branches: [main]
+    branches: [main, staging]
 
 jobs:
   backend:
@@ -43,6 +43,9 @@ jobs:
 
       - name: Lint Python (ruff)
         run: uv run ruff check src tests
+
+      - name: Check Python formatting (ruff format)
+        run: uv run ruff format --check src tests
 
       - name: Lint SQL (sqlfluff)
         run: uv run sqlfluff lint --config .sqlfluff migrations ../infra/postgres

@@ -1,0 +1,79 @@
+version = 1
+
+[[service]]
+name = "postgres"
+port = 5432
+start = "docker compose up -d postgres"
+
+[[check]]
+name = "vitest (frontend)"
+command = "vitest run --reporter=default --reporter=junit --outputFile.junit=.dev-harness/junit/vitest.xml"
+patterns = ["*.ts", "*.tsx", "*.js", "*.jsx"]
+report = "frontend/.dev-harness/junit/vitest.xml"
+cwd = "frontend"
+
+[[check]]
+name = "ruff check (backend)"
+command = "ruff check {paths}"
+fix = "ruff format --quiet {paths}; ruff check --fix --quiet {paths}"
+patterns = ["*.py"]
+cwd = "backend"
+
+[[check]]
+name = "pytest (backend)"
+command = "pytest {paths} --junitxml=.dev-harness/junit/pytest.xml"
+patterns = ["*.py"]
+report = "backend/.dev-harness/junit/pytest.xml"
+cwd = "backend"
+
+[[check]]
+name = "sqlfluff (backend, infra)"
+command = "backend/.venv/bin/sqlfluff lint --config backend/.sqlfluff backend/migrations infra/postgres"
+patterns = ["*.sql", ".sqlfluff"]
+
+[[check]]
+name = "shellcheck"
+command = "find {paths} \\( -name node_modules -o -name .venv -o -name .git \\) -prune -o -type f -name '*.sh' -exec shellcheck {} +"
+patterns = ["*.sh"]
+requires = ["shellcheck"]
+
+[[check]]
+name = "ci: npm run typecheck (frontend)"
+command = "npm run typecheck"
+patterns = ["*"]
+cwd = "frontend"
+
+[[check]]
+name = "ci: npm run format:check (frontend)"
+command = "npm run format:check"
+patterns = ["*"]
+cwd = "frontend"
+
+[[check]]
+name = "ci: npm run build (frontend)"
+command = "npm run build"
+patterns = ["*"]
+cwd = "frontend"
+
+[[check]]
+name = "ci: shellcheck scripts/start.sh"
+command = "shellcheck scripts/start.sh"
+patterns = ["*"]
+
+[[check]]
+name = "ruff format (backend)"
+command = "ruff format --check {paths}"
+patterns = ["*.py", "pyproject.toml"]
+cwd = "backend"
+
+[[check]]
+name = "ci: npm run lint (frontend)"
+command = "npm run lint"
+patterns = ["*"]
+cwd = "frontend"
+
+[[check]]
+name = "node version matches ci"
+command = 'node --version | grep -q "^v20\." || { node --version; echo "CI uses node 20 (frontend/.nvmrc)"; exit 1; }'
+patterns = ["*"]
+cwd = "frontend"
