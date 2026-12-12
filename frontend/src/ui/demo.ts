@@ -5,8 +5,13 @@
  */
 
 import { ApiError } from '../api';
-import { DemoApiClient } from '../demo-api';
-import type { DemoApi } from '../demo-api';
+import { DemoApiClient, DemoResponseError } from '../demo-api';
+import type {
+  DemoApi,
+  DemoResetResponse,
+  DemoScoresResponse,
+  DemoUsersResponse,
+} from '../demo-api';
 
 /** true only when status answers 200 with enabled: true; false otherwise. */
 export async function isDemoEnabled(client: DemoApi): Promise<boolean> {
@@ -39,7 +44,29 @@ export function describeError(err: unknown): string {
   if (err instanceof ApiError) {
     return `Error ${err.status}: ${err.detail}`;
   }
+  if (err instanceof DemoResponseError) {
+    return 'Unexpected response from the server.';
+  }
   return 'Request failed. Is the server running?';
+}
+
+function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+/** e.g. "Created 5 demo users". */
+export function describeUsers(r: DemoUsersResponse): string {
+  return `Created ${plural(r.created, 'demo user', 'demo users')}`;
+}
+
+/** e.g. "Created 100 runs (12 solved)". */
+export function describeScores(r: DemoScoresResponse): string {
+  return `Created ${plural(r.created, 'run', 'runs')} (${r.solved} solved)`;
+}
+
+/** e.g. "Deleted 5 demo users". */
+export function describeReset(r: DemoResetResponse): string {
+  return `Deleted ${plural(r.deleted, 'demo user', 'demo users')}`;
 }
 
 function clampInt(raw: string, min: number, max: number, def: number): number {
@@ -130,9 +157,10 @@ function renderPanel(client: DemoApi, parent: HTMLElement): void {
 
   const buttons = [usersBtn, runsBtn, resetBtn];
 
-  async function run(
+  async function run<T>(
     label: string,
-    call: () => Promise<unknown>,
+    call: () => Promise<T>,
+    describe: (result: T) => string,
   ): Promise<void> {
     for (const btn of buttons) {
       btn.disabled = true;
@@ -140,7 +168,7 @@ function renderPanel(client: DemoApi, parent: HTMLElement): void {
     output.textContent = `${label}…`;
     try {
       const result = await call();
-      output.textContent = `${label}: ${JSON.stringify(result, null, 2)}`;
+      output.textContent = describe(result);
     } catch (err) {
       output.textContent = `${label}: ${describeError(err)}`;
     } finally {
@@ -153,15 +181,15 @@ function renderPanel(client: DemoApi, parent: HTMLElement): void {
   usersBtn.addEventListener('click', () => {
     const count = clampInt(users.input.value, 1, 50, 5);
     users.input.value = String(count);
-    void run('Seed users', () => client.seedUsers(count));
+    void run('Seed users', () => client.seedUsers(count), describeUsers);
   });
   runsBtn.addEventListener('click', () => {
     const n = clampInt(runs.input.value, 1, 500, 50);
     runs.input.value = String(n);
-    void run('Seed scores', () => client.seedScores(n));
+    void run('Seed scores', () => client.seedScores(n), describeScores);
   });
   resetBtn.addEventListener('click', () => {
-    void run('Reset', () => client.reset());
+    void run('Reset', () => client.reset(), describeReset);
   });
 
   panel.append(title, usersRow, runsRow, resetBtn, output);
