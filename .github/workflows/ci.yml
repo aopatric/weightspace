@@ -15,8 +15,9 @@ jobs:
         image: postgres:17-alpine
         env:
           POSTGRES_USER: weightspace
-          POSTGRES_PASSWORD: weightspace_ci_password
           POSTGRES_DB: weightspace_test
+          # throwaway CI service: trust auth, so no password exists to commit.
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports:
           - 5432:5432
         options: >-
@@ -42,17 +43,17 @@ jobs:
         run: uv sync --frozen
 
       - name: Lint Python (ruff)
-        run: uv run ruff check src tests
+        run: uv run ruff check src tests demo
 
       - name: Check Python formatting (ruff format)
-        run: uv run ruff format --check src tests
+        run: uv run ruff format --check src tests demo
 
       - name: Lint SQL (sqlfluff)
         run: uv run sqlfluff lint --config .sqlfluff migrations ../infra/postgres
 
       - name: Run unit and Postgres integration tests
         env:
-          TEST_DATABASE_URL: postgresql://weightspace:weightspace_ci_password@127.0.0.1:5432/weightspace_test
+          TEST_DATABASE_URL: postgresql://weightspace@127.0.0.1:5432/weightspace_test
         run: uv run pytest -v
 
   frontend:
@@ -91,6 +92,13 @@ jobs:
       - name: Build production bundle (vite)
         run: npm run build
 
+      - name: Check production bundle has no demo code
+        run: |
+          if grep -rqF /api/demo dist; then
+            echo "production bundle contains /api/demo" >&2
+            exit 1
+          fi
+
   docker:
     runs-on: ubuntu-latest
 
@@ -99,12 +107,54 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Lint shell scripts (shellcheck)
-        run: shellcheck scripts/start.sh
+        run: shellcheck scripts/start.sh scripts/start-staging.sh
 
       - name: Lint Dockerfile (hadolint)
         uses: hadolint/hadolint-action@v3.1.0
         with:
           dockerfile: Dockerfile
 
-      - name: Build Docker image
+      - name: Build Docker image (default target, production)
         run: docker build --tag weightspace:ci .
+
+      - name: Check production image has no tests, demo code or dev deps
+        run: |
+          docker run --rm --entrypoint sh weightspace:ci -c '
+            set -eu
+            fail=0
+            if [ -e /app/backend/tests ]; then echo "found /app/backend/tests"; fail=1; fi
+            if [ -e /app/backend/demo ]; then echo "found /app/backend/demo"; fail=1; fi
+            if python -c "import weightspace_demo" 2>/dev/null; then echo "weightspace_demo is importable"; fail=1; fi
+            if python -c "import pytest" 2>/dev/null; then echo "pytest is importable"; fail=1; fi
+            if grep -rqF /api/demo /app/frontend/dist; then echo "/api/demo found in /app/frontend/dist"; fail=1; fi
+            exit "$fail"
+          '
+
+      - name: Build staging image (local-only target)
+        run: docker build --target staging --tag weightspace:staging-ci .
+
+  secrets:
+    runs-on: ubuntu-latest
+
+    env:
+      GITLEAKS_VERSION: 8.18.4
+      GITLEAKS_SHA256: ba6dbb656933921c775ee5a2d1c13a91046e7952e9d919f9bac4cec61d628e7d
+
+    steps:
+      - name: Check out repository (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install gitleaks (pinned, checksum-verified)
+        run: |
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL -o "${RUNNER_TEMP}/${tarball}" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${tarball}"
+          echo "${GITLEAKS_SHA256}  ${RUNNER_TEMP}/${tarball}" | sha256sum --check --strict
+          tar -xzf "${RUNNER_TEMP}/${tarball}" -C "${RUNNER_TEMP}" gitleaks
+          install -m 0755 "${RUNNER_TEMP}/gitleaks" /usr/local/bin/gitleaks
+          gitleaks version
+
+      - name: Scan git history for secrets (gitleaks)
+        run: gitleaks detect --redact --no-banner --source .
