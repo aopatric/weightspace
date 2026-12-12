@@ -2,9 +2,10 @@
 
 - Read `docs/feature-map.md` to locate code before searching the repo.
 - Verify: run `./scripts/verify.sh --scope <paths> --compact` after each edit
-  and `./scripts/verify.sh --full` before handoff. Full verify needs Postgres
-  (`docker compose up -d postgres`); where it is unreachable, report the
-  skipped DB tests and leave the full run to the human.
+  and `./scripts/verify.sh --full` before handoff. DB tests start their own
+  throwaway Postgres (no Docker); they need PostgreSQL 17 server binaries
+  (`$PG_BIN` or `pg_config`). If those are missing or the cluster can't
+  start, report it; never add a skip. See `docs/staging.md`.
 
 ## Branches
 - `staging` is the base: branch off it and open draft PRs into it.
