@@ -1,10 +1,5 @@
 version = 1
 
-[[service]]
-name = "postgres"
-port = 5432
-start = "docker compose up -d postgres"
-
 [[check]]
 name = "vitest (frontend)"
 command = "vitest run --reporter=default --reporter=junit --outputFile.junit=.dev-harness/junit/vitest.xml"
@@ -51,13 +46,13 @@ cwd = "frontend"
 
 [[check]]
 name = "ci: npm run build (frontend)"
-command = "npm run build"
+command = "npm run build && ! grep -rqF /api/demo dist"
 patterns = ["*"]
 cwd = "frontend"
 
 [[check]]
-name = "ci: shellcheck scripts/start.sh"
-command = "shellcheck scripts/start.sh"
+name = "ci: shellcheck start scripts"
+command = "shellcheck scripts/start.sh scripts/start-staging.sh"
 patterns = ["*"]
 
 [[check]]
@@ -77,3 +72,9 @@ name = "node version matches ci"
 command = 'node --version | grep -q "^v20\." || { node --version; echo "CI uses node 20 (frontend/.nvmrc)"; exit 1; }'
 patterns = ["*"]
 cwd = "frontend"
+
+[[check]]
+name = "gitleaks"
+command = "gitleaks detect --redact --no-banner --source . && gitleaks protect --redact --no-banner --source ."
+patterns = ["*"]
+requires = ["gitleaks"]

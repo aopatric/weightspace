@@ -15,7 +15,7 @@ if common="$(git -C "${REPO_ROOT}" rev-parse --git-common-dir \
 fi
 export DH_MAIN_ROOT
 MAX_LINES=45
-readonly CHECK_COUNT=12
+readonly CHECK_COUNT=13
 export PATH="${REPO_ROOT}/.venv/bin:${REPO_ROOT}/node_modules/.bin:${PATH}"
 export PYTEST_ADDOPTS="${PYTEST_ADDOPTS:+${PYTEST_ADDOPTS} }-rsxfE"
 
@@ -97,15 +97,15 @@ load_check() {
       ;;
     7)
       CHECK_NAME='ci: npm run build (frontend)'
-      CHECK_COMMAND='npm run build'
+      CHECK_COMMAND='npm run build && ! grep -rqF /api/demo dist'
       CHECK_MODE=scoped
       CHECK_PATTERNS=('*')
       CHECK_CWD=frontend
       CHECK_REQUIRES=()
       ;;
     8)
-      CHECK_NAME='ci: shellcheck scripts/start.sh'
-      CHECK_COMMAND='shellcheck scripts/start.sh'
+      CHECK_NAME='ci: shellcheck start scripts'
+      CHECK_COMMAND='shellcheck scripts/start.sh scripts/start-staging.sh'
       CHECK_MODE=scoped
       CHECK_PATTERNS=('*')
       CHECK_REQUIRES=()
@@ -133,6 +133,13 @@ load_check() {
       CHECK_PATTERNS=('*')
       CHECK_CWD=frontend
       CHECK_REQUIRES=()
+      ;;
+    12)
+      CHECK_NAME=gitleaks
+      CHECK_COMMAND='gitleaks detect --redact --no-banner --source . && gitleaks protect --redact --no-banner --source .'
+      CHECK_MODE=scoped
+      CHECK_PATTERNS=('*')
+      CHECK_REQUIRES=(gitleaks)
       ;;
     *)
       return 1
