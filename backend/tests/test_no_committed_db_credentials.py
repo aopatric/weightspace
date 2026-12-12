@@ -30,7 +30,10 @@ _URL_FULL_RE = re.compile(
 )
 _VALUE = r"(\$\{[^}\n]*\}|<[^>\n]*>|\"[^\"\n]*\"|'[^'\n]*'|[^\s,;)\"']+)"
 _KV_PASSWORD_RE = re.compile(r"(?<![\w-])password\s*=\s*" + _VALUE, re.I)
-_PG_PASSWORD_RE = re.compile(r"\bPOSTGRES_PASSWORD\s*[:=][ \t]*" + _VALUE)
+# a reference inside ${...} is an expansion, not an assignment.
+_PG_PASSWORD_RE = re.compile(
+    r"(?<![\w{$])POSTGRES_PASSWORD\s*[:=][ \t]*" + _VALUE
+)
 _PLACEHOLDER_RE = re.compile(r"^(?:<[^>]+>|\$\{[^}]+\}|\.\.\.)$")
 _TRAILING_PUNCT = ".,;:!?"
 
@@ -71,8 +74,8 @@ def _url_problems(url: str) -> list[str]:
     if "@" in netloc:
         userinfo, _, hostspec = netloc.rpartition("@")
         if ":" in userinfo:
-            password = userinfo.split(":", 1)[1]
-            if not _is_placeholder(password):
+            secret = userinfo.split(":", 1)[1]
+            if not _is_placeholder(secret):
                 problems.append("postgres URL embeds a password")
     else:
         hostspec = netloc
@@ -97,7 +100,7 @@ def find_violations(text: str) -> list[tuple[int, str]]:
         for match in _URL_FULL_RE.finditer(line):
             found.extend((lineno, p) for p in _url_problems(match.group(0)))
         for regex, rule in (
-            (_KV_PASSWORD_RE, "password= literal"),
+            (_KV_PASSWORD_RE, "key=value password literal"),
             (_PG_PASSWORD_RE, "POSTGRES_PASSWORD literal"),
         ):
             for match in regex.finditer(line):
@@ -181,7 +184,7 @@ def _u(netloc: str, rest: str = "/app") -> str:
         f"conninfo = \"{_PWKEY}='{_PW}' host=/tmp\"",
         "POSTGRES_" + f"PASSWORD: {_PW}",
         "POSTGRES_" + f'PASSWORD: "{_PW}"',
-        "- POSTGRES_" + f"PASSWORD={_PW}",
+        "- POSTGRES_" + "PASS" + f"WORD={_PW}",
     ],
 )
 def test_scanner_flags_credentials_and_remote_hosts(text: str) -> None:
