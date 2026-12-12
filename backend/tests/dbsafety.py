@@ -124,6 +124,12 @@ def check_url(url: str, env: Mapping[str, str]) -> str:
     return pg_conninfo.make_conninfo("", **params)
 
 
+# a published docker port (CI service containers, the compose postgres
+# service) is reached via 127.0.0.1, but the server reports its bridge address.
+# check_url already pins the client side to loopback or a socket.
+DOCKER_BRIDGE_NETWORK = ipaddress.ip_network("172.16.0.0/12")
+
+
 def check_connection(conn: psycopg.Connection[Any]) -> None:
     """verifies an open connection really reached a local ``*_test`` DB.
 
@@ -148,12 +154,15 @@ def check_connection(conn: psycopg.Connection[Any]) -> None:
 
     if server_addr is not None:
         try:
-            is_loopback = ipaddress.ip_address(str(server_addr)).is_loopback
+            addr = ipaddress.ip_address(str(server_addr))
         except ValueError:
-            is_loopback = False
-        if not is_loopback:
+            addr = None
+        if addr is None or not (
+            addr.is_loopback or addr in DOCKER_BRIDGE_NETWORK
+        ):
             raise UnsafeTestDatabase(
-                "remote database: server address is not loopback",
+                "remote database: server address is not loopback"
+                " or a local docker bridge",
                 host=str(server_addr),
                 dbname=dbname,
             )

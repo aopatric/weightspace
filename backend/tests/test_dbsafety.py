@@ -191,6 +191,9 @@ class _FakeConn:
         ("weightspace_test", "127.0.0.1"),
         ("weightspace_test", "127.8.9.10"),
         ("weightspace_test", "::1"),
+        # published docker port: CI service container / compose postgres.
+        ("weightspace_test", "172.18.0.2"),
+        ("weightspace_test", "172.31.255.254"),
     ],
 )
 def test_check_connection_accepts_local_test_db(row: tuple[Any, ...]) -> None:
@@ -205,6 +208,8 @@ def test_check_connection_accepts_local_test_db(row: tuple[Any, ...]) -> None:
         (("weightspace_test", "10.1.2.3"), "remote database"),
         (("weightspace_test", "192.168.0.5"), "remote database"),
         (("weightspace_test", "2001:db8::1"), "remote database"),
+        (("weightspace_test", "172.32.0.1"), "remote database"),
+        (("weightspace_test", "8.8.8.8"), "remote database"),
         (None, "did not report"),
     ],
 )
