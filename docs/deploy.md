@@ -31,7 +31,7 @@ Stage order matters: production (`runtime`) is the **last** stage, so a plain `d
 | `METRICS_TOKEN` | Random bearer secret for `GET /api/metrics` (optional; leave blank to disable) |
 
 ## Verification
-- CI runs `shellcheck scripts/start.sh`, `hadolint Dockerfile`, and `docker build --tag weightspace:ci .` on every push/PR to `main`.
-- CI (after the staging CI patch) also shellchecks `scripts/start-staging.sh`, checks the default-target image has no tests, demo code, `pytest` or `/api/demo` in its bundle, and builds `--target staging`.
+- CI runs `shellcheck scripts/start.sh`, `hadolint Dockerfile`, and `docker build --tag weightspace:ci .` on every push/PR to `main` or `staging`.
+- CI also shellchecks `scripts/start-staging.sh`, checks the default-target image has no tests, demo code, `pytest` or `/api/demo` in its bundle, and builds `--target staging`.
 - Local container build check: `sudo docker build --tag weightspace:local .`
-- Local compose: every `docker compose` command needs `POSTGRES_PASSWORD=<any value>` in the gitignored root `.env` (compose interpolates the whole file). Local staging: `docker compose --profile staging up --build` (see `docs/staging.md`).
+- Local compose: every `docker compose` command needs `POSTGRES_PASSWORD=<any value>` in the gitignored root `.env` (compose interpolates the whole file). Local staging: `scripts/launch-staging.sh` (see `docs/staging.md`).

@@ -61,8 +61,9 @@ preflight() {
   db_url="$(env_value DATABASE_URL)"
   [[ "${db_url}" == *"@postgres-staging:5432/weightspace_staging" ]] \
     || bad "DATABASE_URL must end with @postgres-staging:5432/weightspace_staging"
+  # warn only: a password with special characters is percent-encoded in the URL.
   [[ "${db_url}" == *"$(env_value POSTGRES_USER):$(env_value POSTGRES_PASSWORD)@"* ]] \
-    || bad "DATABASE_URL user/password don't match POSTGRES_USER/POSTGRES_PASSWORD"
+    || echo "  warn  DATABASE_URL user/password differ from POSTGRES_USER/POSTGRES_PASSWORD (fine only if percent-encoded)"
   [[ "${FAILED}" == 0 ]] || die "fix ${ENV_FILE} first"
   ok "${ENV_FILE} looks complete (values not shown)"
 
