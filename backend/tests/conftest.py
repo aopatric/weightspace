@@ -273,6 +273,17 @@ def test_db_conninfo(
         with _connect_checked(conninfo) as conn:
             migrate.apply_migrations(conn)
     except TestDatabaseUnavailableError as exc:
+        if url:
+            # an inherited TEST_DATABASE_URL silently replaces the throwaway
+            # cluster, so say so instead of suggesting a Postgres install.
+            pytest.fail(
+                "test database unavailable: TEST_DATABASE_URL is set in your "
+                "environment, so the throwaway Postgres was not started, and "
+                f"its server is not reachable ({exc.args[0].split('. ')[0]}). "
+                "Run `unset TEST_DATABASE_URL` to use the throwaway Postgres, "
+                "or start that server.",
+                pytrace=False,
+            )
         pytest.fail(f"test database unavailable: {exc}", pytrace=False)
     return conninfo
 
