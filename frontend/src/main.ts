@@ -1109,3 +1109,11 @@ function bootstrap(): void {
 }
 
 bootstrap();
+
+if (__DEMO_BUILD__) {
+  void import('./ui/demo')
+    .then((demo) => demo.mountDemoPanel())
+    .catch(() => {
+      // demo panel is optional; ignore load failures.
+    });
+}
